@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>باندا بنى مزار | لألعاب الأطفال</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: #f8f9fa; color: #1f2937; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-pink-600 text-white sticky top-0 z-30 shadow">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-xl font-extrabold">🐼 باندا بنى مزار</h1>
+        <p class="text-xs text-pink-100">توصيل مجاني داخل بني مزار للطلبات فوق 150 جنيه (5–8 مساءً)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openAdmin()" class="bg-white/15 hover:bg-white/25 text-xs px-3 py-2 rounded-lg font-bold">لوحة التحكم</button>
+        <button onclick="toggleCart()" class="bg-amber-400 hover:bg-amber-300 text-gray-900 text-sm px-3 py-2 rounded-lg font-extrabold">
+          السلة (<span id="cart-count">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="max-w-5xl mx-auto w-full px-4 pt-5">
+    <div id="categories" class="flex flex-wrap gap-2 mb-4"></div>
+    <div id="products" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- سلة المشتريات -->
+  <div id="cart-modal" class="fixed inset-0 bg-black/50 hidden z-40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h2 class="font-extrabold text-lg">سلة المشتريات</h2>
+        <button onclick="toggleCart()" class="text-gray-500 font-bold text-xl">&times;</button>
+      </div>
+      <div id="cart-items" class="space-y-2 max-h-60 overflow-y-auto text-sm"></div>
+      <div class="border-t pt-3 space-y-2 text-sm">
+        <div class="flex justify-between font-bold">
+          <span>الإجمالي:</span>
+          <span><span id="cart-total">0</span> جنيه</span>
+        </div>
+        <p id="delivery-note" class="text-xs text-emerald-700 bg-emerald-50 p-2 rounded-lg"></p>
+        <input id="customer-name" type="text" placeholder="الاسم" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="customer-address" type="text" placeholder="العنوان في بني مزار" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <button onclick="sendWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl">
+          إرسال الطلب عبر واتساب
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <div id="admin-modal" class="fixed inset-0 bg-black/50 hidden z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h2 class="font-extrabold text-lg">لوحة تحكم باندا بنى مزار</h2>
+        <button onclick="closeAdmin()" class="text-gray-500 font-bold text-xl">&times;</button>
+      </div>
+      <div id="admin-login" class="space-y-3">
+        <input id="admin-pin" type="password" placeholder="أدخل الرمز السري" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <button onclick="checkPin()" class="w-full bg-pink-600 text-white font-bold py-2 rounded-lg">دخول</button>
+      </div>
+      <div id="admin-panel" class="hidden space-y-3 text-sm">
+        <input id="new-name" type="text" placeholder="اسم اللعبة" class="w-full border rounded-lg px-3 py-2" />
+        <input id="new-price" type="number" placeholder="السعر بالجنيه" class="w-full border rounded-lg px-3 py-2" />
+        <select id="new-cat" class="w-full border rounded-lg px-3 py-2">
+          <option value="ألعاب ذكاء">ألعاب ذكاء</option>
+          <option value="عرائس ودباديب">عرائس ودباديب</option>
+          <option value="سيارات وأكشن">سيارات وأكشن</option>
+        </select>
+        <button onclick="addProduct()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-extrabold py-2 rounded-lg">
+          إضافة لعبة للمتجر
+        </button>
+        <button onclick="resetProducts()" class="w-full bg-gray-200 text-gray-800 font-bold py-2 rounded-lg">
+          استعادة المنتجات الافتراضية
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mt-auto bg-gray-900 text-gray-300 text-center text-xs py-4 px-3">
+    باندا بنى مزار لألعاب الأطفال • واتساب: 01128127979 • التوصيل يومياً من 5 إلى 8 مساءً
+  </footer>
+
+  <script>
+    const WHATSAPP_NUMBER = '201128127979';
+    const ADMIN_PIN = '1234';
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: 'مكعبات تركيب خشبية', price: 180, cat: 'ألعاب ذكاء', emoji: '🧱' },
+      { id: 2, name: 'دبدوب باندا ناعم', price: 220, cat: 'عرائس ودباديب', emoji: '🐼' },
+      { id: 3, name: 'سيارة سباق بريموت', price: 350, cat: 'سيارات وأكشن', emoji: '🏎️' },
+      { id: 4, name: 'لوحة حروف وأرقام مغناطيسية', price: 140, cat: 'ألعاب ذكاء', emoji: '🔤' }
+    ];
+
+    let products = JSON.parse(localStorage.getItem('panda_products') || 'null') || DEFAULT_PRODUCTS;
+    let cart = JSON.parse(localStorage.getItem('panda_cart') || '[]');
+    let activeCat = 'الكل';
+
+    function saveState() {
+      localStorage.setItem('panda_products', JSON.stringify(products));
+      localStorage.setItem('panda_cart', JSON.stringify(cart));
+    }
+
+    function renderCategories() {
+      const cats = ['الكل', ...new Set(products.map(p => p.cat))];
+      const el = document.getElementById('categories');
+      el.innerHTML = cats.map(c => `
+        <button onclick="setCat('${c}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${activeCat === c ? 'bg-pink-600 text-white' : 'bg-white border text-gray-700'}">${c}</button>
+      `).join('');
+    }
+
+    function setCat(c) { activeCat = c; renderCategories(); renderProducts(); }
+
+    function renderProducts() {
+      const list = activeCat === 'الكل' ? products : products.filter(p => p.cat === activeCat);
+      document.getElementById('products').innerHTML = list.map(p => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border flex flex-col justify-between">
+          <div>
+            <div class="text-4xl mb-2">${p.emoji || '🧸'}</div>
+            <span class="text-[11px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full font-bold">${p.cat}</span>
+            <h3 class="font-extrabold text-base mt-2">${p.name}</h3>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <span class="font-extrabold text-pink-600">${p.price} جنيه</span>
+            <button onclick="addToCart(${p.id})" class="bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold px-3 py-2 rounded-xl">أضف للسلة</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const found = cart.find(i => i.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ ...prod, qty: 1 });
+      saveState();
+      updateCartUI();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      saveState();
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cart-count').textContent = count;
+      document.getElementById('cart-total').textContent = total;
+      document.getElementById('delivery-note').textContent = total >= 150
+        ? 'مبروك! التوصيل مجاني داخل بني مزار (5–8 مساءً).'
+        : `أضف ألعاب بقيمة ${Math.max(0, 150 - total)} جنيه للحصول على توصيل مجاني داخل بني مزار.`;
+
+      document.getElementById('cart-items').innerHTML = cart.length
+        ? cart.map(i => `
+          <div class="flex items-center justify-between bg-gray-50 p-2 rounded-lg">
+            <div>
+              <div class="font-bold">${i.name}</div>
+              <div class="text-xs text-gray-500">${i.price} جنيه</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="changeQty(${i.id}, -1)" class="px-2 py-0.5 bg-gray-200 rounded font-bold">-</button>
+              <span class="font-bold">${i.qty}</span>
+              <button onclick="changeQty(${i.id}, 1)" class="px-2 py-0.5 bg-gray-200 rounded font-bold">+</button>
+            </div>
+          </div>
+        `).join('')
+        : '<p class="text-gray-400 text-center py-4">السلة فارغة</p>';
+    }
+
+    function toggleCart() {
+      const m = document.getElementById('cart-modal');
+      m.classList.toggle('hidden');
+      m.classList.toggle('flex');
+      updateCartUI();
+    }
+
+    function sendWhatsApp() {
+      if (!cart.length) return alert('السلة فارغة');
+      const name = document.getElementById('customer-name').value.trim();
+      const addr = document.getElementById('customer-address').value.trim();
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const lines = cart.map(i => `- ${i.name} × ${i.qty} (${i.price * i.qty} جنيه)`).join('%0A');
+      const delivery = total >= 150 ? 'مجاني داخل بني مزار' : 'يُحدد حسب الطلب';
+      const msg = `طلب جديد من باندا بنى مزار:%0A${lines}%0Aالإجمالي: ${total} جنيه%0Aالتوصيل: ${delivery} (5–8 مساءً)%0Aالاسم: ${name || '-'}%0Aالعنوان: ${addr || '-'}`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+    }
+
+    function openAdmin() {
+      const m = document.getElementById('admin-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAdmin() {
+      const m = document.getElementById('admin-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function checkPin() {
+      if (document.getElementById('admin-pin').value === ADMIN_PIN) {
+        document.getElementById('admin-login').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+      } else {
+        alert('الرمز غير صحيح');
+      }
+    }
+
+    function addProduct() {
+      const name = document.getElementById('new-name').value.trim();
+      const price = Number(document.getElementById('new-price').value);
+      const cat = document.getElementById('new-cat').value;
+      if (!name || !price) return alert('اكتب الاسم والسعر');
+      products.unshift({ id: Date.now(), name, price, cat, emoji: '🎁' });
+      saveState();
+      renderCategories();
+      renderProducts();
+      document.getElementById('new-name').value = '';
+      document.getElementById('new-price').value = '';
+      alert('تمت إضافة اللعبة');
+    }
+
+    function resetProducts() {
+      products = [...DEFAULT_PRODUCTS];
+      saveState();
+      renderCategories();
+      renderProducts();
+    }
+
+    renderCategories();
+    renderProducts();
+    updateCartUI();
+  </script>
+</body>
+</html>
