@@ -28,8 +28,11 @@
     </div>
   </header>
 
-  <section class="max-w-5xl mx-auto w-full px-4 pt-5">
-    <div id="categories" class="flex flex-wrap gap-2 mb-4"></div>
+  <section class="max-w-5xl mx-auto w-full px-4 pt-5 space-y-4">
+    <div class="flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
+      <div id="categories" class="flex flex-wrap gap-2"></div>
+      <input id="search-input" oninput="renderProducts()" type="text" placeholder="ابحث عن لعبة..." class="bg-white border rounded-xl px-3 py-2 text-sm w-full sm:w-60" />
+    </div>
     <div id="products" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
   </section>
 
@@ -70,9 +73,9 @@
       </div>
 
       <div id="admin-panel" class="hidden space-y-4 text-sm">
-        <!-- تبويبات اللوحة -->
-        <div class="flex gap-2 border-b pb-2">
+        <div class="flex flex-wrap gap-2 border-b pb-2">
           <button id="tab-products-btn" onclick="switchAdminTab('products')" class="px-3 py-1.5 rounded-lg font-extrabold bg-pink-600 text-white">المنتجات</button>
+          <button id="tab-categories-btn" onclick="switchAdminTab('categories')" class="px-3 py-1.5 rounded-lg font-extrabold bg-gray-100 text-gray-700">القوائم</button>
           <button id="tab-settings-btn" onclick="switchAdminTab('settings')" class="px-3 py-1.5 rounded-lg font-extrabold bg-gray-100 text-gray-700">الإعدادات</button>
         </div>
 
@@ -83,13 +86,24 @@
             <input id="new-name" type="text" placeholder="اسم اللعبة" class="w-full border rounded-lg px-3 py-2 bg-white" />
             <div class="grid grid-cols-2 gap-2">
               <input id="new-price" type="number" placeholder="السعر بالجنيه" class="w-full border rounded-lg px-3 py-2 bg-white" />
-              <input id="new-emoji" type="text" placeholder="إيموجي (مثال 🧸)" class="w-full border rounded-lg px-3 py-2 bg-white" />
+              <input id="new-old-price" type="number" placeholder="سعر قبل الخصم (اختياري)" class="w-full border rounded-lg px-3 py-2 bg-white" />
             </div>
-            <select id="new-cat" class="w-full border rounded-lg px-3 py-2 bg-white">
-              <option value="ألعاب ذكاء">ألعاب ذكاء</option>
-              <option value="عرائس ودباديب">عرائس ودباديب</option>
-              <option value="سيارات وأكشن">سيارات وأكشن</option>
-            </select>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="new-cat" class="w-full border rounded-lg px-3 py-2 bg-white"></select>
+              <input id="new-emoji" type="text" placeholder="إيموجي بديل (مثال 🧸)" class="w-full border rounded-lg px-3 py-2 bg-white" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold">تحميل صورة المنتج</label>
+              <input id="new-image" type="file" accept="image/*" onchange="handleImageUpload(event, 'new')" class="w-full border rounded-lg px-2 py-1.5 bg-white text-xs" />
+              <div id="new-image-preview" class="hidden flex items-center gap-2 pt-1">
+                <img id="new-image-img" class="w-14 h-14 object-cover rounded-lg border" />
+                <button type="button" onclick="clearUploadedImage('new')" class="text-xs text-red-600 font-bold">إزالة الصورة</button>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold">
+              <input id="new-in-stock" type="checkbox" checked class="rounded" />
+              متوفر في المخزون
+            </label>
             <button onclick="addProduct()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-extrabold py-2 rounded-lg">
               إضافة لعبة للمتجر
             </button>
@@ -105,7 +119,19 @@
           </button>
         </div>
 
-        <!-- تبويب الإعدادات -->
+        <!-- تبويب القوائم / الأقسام -->
+        <div id="tab-categories" class="hidden space-y-3">
+          <div class="bg-gray-50 p-3 rounded-xl space-y-2 border">
+            <div class="font-extrabold text-xs text-gray-600">إضافة قائمة / قسم جديد</div>
+            <div class="flex gap-2">
+              <input id="new-cat-name" type="text" placeholder="اسم القائمة (مثال: ألعاب بنات)" class="flex-1 border rounded-lg px-3 py-2 bg-white" />
+              <button onclick="addCategory()" class="bg-pink-600 text-white font-extrabold px-4 rounded-lg">إضافة</button>
+            </div>
+          </div>
+          <div id="admin-categories-list" class="space-y-2"></div>
+        </div>
+
+        <!-- تبويب الإعدادات والنسخ الاحتياطي -->
         <div id="tab-settings" class="hidden space-y-3">
           <div>
             <label class="block text-xs font-bold mb-1">اسم المتجر</label>
@@ -132,11 +158,58 @@
           <button onclick="saveSettings()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-lg">
             حفظ الإعدادات
           </button>
+
+          <div class="border-t pt-3 space-y-2">
+            <div class="font-extrabold text-xs text-gray-600">النسخ الاحتياطي</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="exportBackup()" class="bg-blue-600 text-white font-bold py-2 rounded-lg">تصدير نسخة</button>
+              <label class="bg-gray-800 text-white font-bold py-2 rounded-lg text-center cursor-pointer">
+                استيراد نسخة
+                <input type="file" accept="application/json" onchange="importBackup(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
           <button onclick="resetSettings()" class="w-full bg-gray-200 text-gray-800 font-bold py-2 rounded-lg">
             استعادة الإعدادات الافتراضية
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل منتج -->
+  <div id="edit-modal" class="fixed inset-0 bg-black/60 hidden z-[60] items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 text-sm">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-extrabold text-base">تعديل المنتج</h3>
+        <button onclick="closeEditModal()" class="text-gray-500 font-bold text-xl">&times;</button>
+      </div>
+      <input id="edit-id" type="hidden" />
+      <input id="edit-name" type="text" placeholder="اسم اللعبة" class="w-full border rounded-lg px-3 py-2" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="edit-price" type="number" placeholder="السعر" class="w-full border rounded-lg px-3 py-2" />
+        <input id="edit-old-price" type="number" placeholder="سعر قبل الخصم" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="edit-cat" class="w-full border rounded-lg px-3 py-2"></select>
+        <input id="edit-emoji" type="text" placeholder="إيموجي بديل" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-bold">تغيير صورة المنتج</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(event, 'edit')" class="w-full border rounded-lg px-2 py-1.5 text-xs" />
+        <div id="edit-image-preview" class="hidden flex items-center gap-2 pt-1">
+          <img id="edit-image-img" class="w-14 h-14 object-cover rounded-lg border" />
+          <button type="button" onclick="clearUploadedImage('edit')" class="text-xs text-red-600 font-bold">إزالة الصورة</button>
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-xs font-bold">
+        <input id="edit-in-stock" type="checkbox" class="rounded" />
+        متوفر في المخزون
+      </label>
+      <button onclick="saveProductEdit()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-2.5 rounded-lg">
+        حفظ التعديل
+      </button>
     </div>
   </div>
 
@@ -151,22 +224,31 @@
       pin: '1234'
     };
 
+    const DEFAULT_CATEGORIES = ['ألعاب ذكاء', 'عرائس ودباديب', 'سيارات وأكشن'];
+
     const DEFAULT_PRODUCTS = [
-      { id: 1, name: 'مكعبات تركيب خشبية', price: 180, cat: 'ألعاب ذكاء', emoji: '🧱' },
-      { id: 2, name: 'دبدوب باندا ناعم', price: 220, cat: 'عرائس ودباديب', emoji: '🐼' },
-      { id: 3, name: 'سيارة سباق بريموت', price: 350, cat: 'سيارات وأكشن', emoji: '🏎️' },
-      { id: 4, name: 'لوحة حروف وأرقام مغناطيسية', price: 140, cat: 'ألعاب ذكاء', emoji: '🔤' }
+      { id: 1, name: 'مكعبات تركيب خشبية', price: 180, oldPrice: 210, cat: 'ألعاب ذكاء', emoji: '🧱', image: '', inStock: true },
+      { id: 2, name: 'دبدوب باندا ناعم', price: 220, oldPrice: null, cat: 'عرائس ودباديب', emoji: '🐼', image: '', inStock: true },
+      { id: 3, name: 'سيارة سباق بريموت', price: 350, oldPrice: 400, cat: 'سيارات وأكشن', emoji: '🏎️', image: '', inStock: true },
+      { id: 4, name: 'لوحة حروف وأرقام مغناطيسية', price: 140, oldPrice: null, cat: 'ألعاب ذكاء', emoji: '🔤', image: '', inStock: true }
     ];
 
     let settings = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('panda_settings') || '{}') };
+    let categories = JSON.parse(localStorage.getItem('panda_categories') || 'null') || [...DEFAULT_CATEGORIES];
     let products = JSON.parse(localStorage.getItem('panda_products') || 'null') || [...DEFAULT_PRODUCTS];
     let cart = JSON.parse(localStorage.getItem('panda_cart') || '[]');
     let activeCat = 'الكل';
+    let uploadedImages = { new: '', edit: '' };
 
     function saveState() {
-      localStorage.setItem('panda_settings', JSON.stringify(settings));
-      localStorage.setItem('panda_products', JSON.stringify(products));
-      localStorage.setItem('panda_cart', JSON.stringify(cart));
+      try {
+        localStorage.setItem('panda_settings', JSON.stringify(settings));
+        localStorage.setItem('panda_categories', JSON.stringify(categories));
+        localStorage.setItem('panda_products', JSON.stringify(products));
+        localStorage.setItem('panda_cart', JSON.stringify(cart));
+      } catch (e) {
+        alert('مساحة التخزين في المتصفح ممتلئة، جرّب تقليل عدد الصور الكبيرة أو مسح صورة قديمة.');
+      }
     }
 
     function applyBranding() {
@@ -178,31 +260,130 @@
         `${settings.storeName} لألعاب الأطفال • واتساب: ${settings.whatsapp} • التوصيل يومياً ${settings.deliveryHours}`;
     }
 
+    function renderCategorySelects() {
+      const opts = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('new-cat').innerHTML = opts;
+      document.getElementById('edit-cat').innerHTML = opts;
+    }
+
     function renderCategories() {
-      const cats = ['الكل', ...new Set(products.map(p => p.cat))];
-      const el = document.getElementById('categories');
-      el.innerHTML = cats.map(c => `
-        <button onclick="setCat('${c}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${activeCat === c ? 'bg-pink-600 text-white' : 'bg-white border text-gray-700'}">${c}</button>
+      const allCats = ['الكل', ...categories];
+      if (!allCats.includes(activeCat)) activeCat = 'الكل';
+      document.getElementById('categories').innerHTML = allCats.map(c => `
+        <button onclick="setCat('${c.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${activeCat === c ? 'bg-pink-600 text-white' : 'bg-white border text-gray-700'}">${c}</button>
       `).join('');
+      renderCategorySelects();
+      renderAdminCategories();
     }
 
     function setCat(c) { activeCat = c; renderCategories(); renderProducts(); }
 
-    function renderProducts() {
-      const list = activeCat === 'الكل' ? products : products.filter(p => p.cat === activeCat);
-      document.getElementById('products').innerHTML = list.map(p => `
-        <div class="bg-white rounded-2xl p-4 shadow-sm border flex flex-col justify-between">
-          <div>
-            <div class="text-4xl mb-2">${p.emoji || '🧸'}</div>
-            <span class="text-[11px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full font-bold">${p.cat}</span>
-            <h3 class="font-extrabold text-base mt-2">${p.name}</h3>
-          </div>
-          <div class="mt-4 flex items-center justify-between">
-            <span class="font-extrabold text-pink-600">${p.price} جنيه</span>
-            <button onclick="addToCart(${p.id})" class="bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold px-3 py-2 rounded-xl">أضف للسلة</button>
-          </div>
+    function addCategory() {
+      const name = document.getElementById('new-cat-name').value.trim();
+      if (!name) return alert('اكتب اسم القائمة');
+      if (categories.includes(name)) return alert('القائمة موجودة بالفعل');
+      categories.push(name);
+      saveState();
+      document.getElementById('new-cat-name').value = '';
+      renderCategories();
+      alert('تمت إضافة القائمة');
+    }
+
+    function deleteCategory(catName) {
+      if (categories.length <= 1) return alert('يجب الإبقاء على قائمة واحدة على الأقل');
+      if (!confirm(`هل تريد مسح قائمة "${catName}"؟ سيتم نقل منتجاتها إلى "${categories[0]}".`)) return;
+      const fallback = categories.find(c => c !== catName) || 'عام';
+      products = products.map(p => p.cat === catName ? { ...p, cat: fallback } : p);
+      categories = categories.filter(c => c !== catName);
+      saveState();
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderAdminCategories() {
+      const box = document.getElementById('admin-categories-list');
+      if (!box) return;
+      box.innerHTML = categories.map(c => `
+        <div class="flex items-center justify-between bg-gray-50 p-2 rounded-lg border">
+          <span class="font-bold">${c}</span>
+          <button onclick="deleteCategory('${c.replace(/'/g, "\\'")}')" class="bg-red-600 text-white text-xs px-2.5 py-1 rounded">مسح</button>
         </div>
       `).join('');
+    }
+
+    function handleImageUpload(event, target) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSide = 600;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          uploadedImages[target] = dataUrl;
+          showImagePreview(target, dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showImagePreview(target, url) {
+      const box = document.getElementById(`${target}-image-preview`);
+      const img = document.getElementById(`${target}-image-img`);
+      if (url) {
+        img.src = url;
+        box.classList.remove('hidden');
+      } else {
+        img.src = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    function clearUploadedImage(target) {
+      uploadedImages[target] = '';
+      showImagePreview(target, '');
+      if (target === 'new') document.getElementById('new-image').value = '';
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const list = products.filter(p => {
+        const matchCat = activeCat === 'الكل' || p.cat === activeCat;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('products').innerHTML = list.map(p => {
+        const media = p.image
+          ? `<img src="${p.image}" alt="${p.name}" class="w-full h-36 object-cover rounded-xl mb-3 border" />`
+          : `<div class="w-full h-36 bg-pink-50 rounded-xl mb-3 flex items-center justify-center text-5xl">${p.emoji || '🧸'}</div>`;
+        const oldPriceHtml = p.oldPrice && p.oldPrice > p.price
+          ? `<span class="text-xs text-gray-400 line-through mr-1">${p.oldPrice}</span>` : '';
+        const stockBtn = p.inStock !== false
+          ? `<button onclick="addToCart(${p.id})" class="bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold px-3 py-2 rounded-xl">أضف للسلة</button>`
+          : `<span class="text-xs bg-red-50 text-red-600 font-bold px-2.5 py-1.5 rounded-xl">نفدت الكمية</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border flex flex-col justify-between">
+            <div>
+              ${media}
+              <span class="text-[11px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full font-bold">${p.cat}</span>
+              <h3 class="font-extrabold text-base mt-2">${p.name}</h3>
+            </div>
+            <div class="mt-4 flex items-center justify-between gap-2">
+              <div class="font-extrabold text-pink-600">${p.price} جنيه ${oldPriceHtml}</div>
+              ${stockBtn}
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-gray-400 col-span-full text-center py-8">لا توجد منتجات مطابقة</p>';
+
       renderAdminList();
     }
 
@@ -211,31 +392,67 @@
       if (!box) return;
       box.innerHTML = products.map(p => `
         <div class="flex items-center justify-between bg-gray-50 p-2 rounded-lg gap-2 border">
-          <div class="min-w-0">
-            <div class="font-bold truncate">${p.emoji || '🧸'} ${p.name}</div>
-            <div class="text-xs text-gray-500">${p.price} جنيه • ${p.cat}</div>
+          <div class="flex items-center gap-2 min-w-0">
+            ${p.image
+              ? `<img src="${p.image}" class="w-10 h-10 object-cover rounded shrink-0" />`
+              : `<div class="w-10 h-10 bg-white border rounded flex items-center justify-center text-lg shrink-0">${p.emoji || '🧸'}</div>`}
+            <div class="min-w-0">
+              <div class="font-bold truncate">${p.name}</div>
+              <div class="text-xs text-gray-500">${p.price} جنيه • ${p.cat} • ${p.inStock !== false ? 'متوفر' : 'نفد'}</div>
+            </div>
           </div>
           <div class="flex gap-1 shrink-0">
-            <button onclick="editProduct(${p.id})" class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">تعديل</button>
+            <button onclick="openEditModal(${p.id})" class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">تعديل</button>
             <button onclick="deleteProduct(${p.id})" class="bg-red-600 text-white text-xs px-2.5 py-1 rounded">مسح</button>
           </div>
         </div>
       `).join('') || '<p class="text-gray-400 text-center">لا توجد منتجات</p>';
     }
 
-    function editProduct(id) {
+    function openEditModal(id) {
       const p = products.find(item => item.id === id);
       if (!p) return;
-      const name = prompt('اسم اللعبة الجديد:', p.name);
-      if (name === null) return;
-      const price = Number(prompt('السعر الجديد بالجنيه:', p.price));
-      const cat = prompt('القسم:', p.cat) || p.cat;
-      if (!name.trim() || !price) return alert('بيانات غير صحيحة');
-      p.name = name.trim();
+      document.getElementById('edit-id').value = p.id;
+      document.getElementById('edit-name').value = p.name;
+      document.getElementById('edit-price').value = p.price;
+      document.getElementById('edit-old-price').value = p.oldPrice || '';
+      document.getElementById('edit-cat').value = p.cat;
+      document.getElementById('edit-emoji').value = p.emoji || '';
+      document.getElementById('edit-in-stock').checked = p.inStock !== false;
+      uploadedImages.edit = p.image || '';
+      showImagePreview('edit', uploadedImages.edit);
+      const m = document.getElementById('edit-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const m = document.getElementById('edit-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveProductEdit() {
+      const id = Number(document.getElementById('edit-id').value);
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      const name = document.getElementById('edit-name').value.trim();
+      const price = Number(document.getElementById('edit-price').value);
+      const oldPriceRaw = Number(document.getElementById('edit-old-price').value);
+      const cat = document.getElementById('edit-cat').value;
+      const emoji = document.getElementById('edit-emoji').value.trim() || '🧸';
+      const inStock = document.getElementById('edit-in-stock').checked;
+      if (!name || !price) return alert('اكتب الاسم والسعر');
+      p.name = name;
       p.price = price;
-      p.cat = cat.trim();
-      cart = cart.map(item => item.id === id ? { ...item, name: p.name, price: p.price, cat: p.cat } : item);
+      p.oldPrice = oldPriceRaw > price ? oldPriceRaw : null;
+      p.cat = cat;
+      p.emoji = emoji;
+      p.image = uploadedImages.edit || '';
+      p.inStock = inStock;
+      cart = cart.map(item => item.id === id ? { ...item, name: p.name, price: p.price, cat: p.cat, image: p.image } : item);
       saveState();
+      closeEditModal();
       renderCategories();
       renderProducts();
       updateCartUI();
@@ -253,10 +470,10 @@
 
     function addToCart(id) {
       const prod = products.find(p => p.id === id);
-      if (!prod) return;
+      if (!prod || prod.inStock === false) return;
       const found = cart.find(i => i.id === id);
       if (found) found.qty += 1;
-      else cart.push({ ...prod, qty: 1 });
+      else cart.push({ id: prod.id, name: prod.name, price: prod.price, cat: prod.cat, image: prod.image, qty: 1 });
       saveState();
       updateCartUI();
     }
@@ -331,20 +548,19 @@
         document.getElementById('admin-login').classList.add('hidden');
         document.getElementById('admin-panel').classList.remove('hidden');
         fillSettingsForm();
-        renderAdminList();
+        renderCategories();
+        renderProducts();
       } else {
         alert('الرمز غير صحيح');
       }
     }
 
     function switchAdminTab(tab) {
-      const isProd = tab === 'products';
-      document.getElementById('tab-products').classList.toggle('hidden', !isProd);
-      document.getElementById('tab-settings').classList.toggle('hidden', isProd);
-      document.getElementById('tab-products-btn').className =
-        `px-3 py-1.5 rounded-lg font-extrabold ${isProd ? 'bg-pink-600 text-white' : 'bg-gray-100 text-gray-700'}`;
-      document.getElementById('tab-settings-btn').className =
-        `px-3 py-1.5 rounded-lg font-extrabold ${!isProd ? 'bg-pink-600 text-white' : 'bg-gray-100 text-gray-700'}`;
+      ['products', 'categories', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}-btn`).className =
+          `px-3 py-1.5 rounded-lg font-extrabold ${t === tab ? 'bg-pink-600 text-white' : 'bg-gray-100 text-gray-700'}`;
+      });
     }
 
     function fillSettingsForm() {
@@ -381,24 +597,75 @@
     function addProduct() {
       const name = document.getElementById('new-name').value.trim();
       const price = Number(document.getElementById('new-price').value);
+      const oldPriceRaw = Number(document.getElementById('new-old-price').value);
       const cat = document.getElementById('new-cat').value;
       const emoji = document.getElementById('new-emoji').value.trim() || '🎁';
+      const inStock = document.getElementById('new-in-stock').checked;
       if (!name || !price) return alert('اكتب الاسم والسعر');
-      products.unshift({ id: Date.now(), name, price, cat, emoji });
+      products.unshift({
+        id: Date.now(),
+        name,
+        price,
+        oldPrice: oldPriceRaw > price ? oldPriceRaw : null,
+        cat,
+        emoji,
+        image: uploadedImages.new || '',
+        inStock
+      });
       saveState();
       renderCategories();
       renderProducts();
       document.getElementById('new-name').value = '';
       document.getElementById('new-price').value = '';
+      document.getElementById('new-old-price').value = '';
       document.getElementById('new-emoji').value = '';
+      document.getElementById('new-in-stock').checked = true;
+      clearUploadedImage('new');
       alert('تمت إضافة اللعبة');
     }
 
     function resetProducts() {
+      if (!confirm('استعادة المنتجات والقوائم الافتراضية؟')) return;
+      categories = [...DEFAULT_CATEGORIES];
       products = [...DEFAULT_PRODUCTS];
       saveState();
       renderCategories();
       renderProducts();
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify({ settings, categories, products }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'panda-bani-mazar-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.settings) settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+          if (Array.isArray(parsed.categories) && parsed.categories.length) categories = parsed.categories;
+          if (Array.isArray(parsed.products)) products = parsed.products;
+          saveState();
+          applyBranding();
+          fillSettingsForm();
+          renderCategories();
+          renderProducts();
+          updateCartUI();
+          alert('تم استيراد النسخة الاحتياطية بنجاح');
+        } catch (e) {
+          alert('ملف النسخة الاحتياطية غير صالح');
+        }
+      };
+      reader.readAsText(file);
     }
 
     applyBranding();
