@@ -33,6 +33,10 @@
       <div id="categories" class="flex flex-wrap gap-2"></div>
       <input id="search-input" oninput="renderProducts()" type="text" placeholder="ابحث عن لعبة..." class="bg-white border rounded-xl px-3 py-2 text-sm w-full sm:w-60" />
     </div>
+
+    <!-- عداد المنتجات في المتجر -->
+    <div id="store-counter" class="flex flex-wrap items-center justify-between gap-2 bg-white border rounded-xl px-4 py-2.5 text-xs font-bold text-gray-700"></div>
+
     <div id="products" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
   </section>
 
@@ -73,6 +77,9 @@
       </div>
 
       <div id="admin-panel" class="hidden space-y-4 text-sm">
+        <!-- عداد المنتجات داخل لوحة التحكم -->
+        <div id="admin-counter" class="grid grid-cols-3 gap-2 text-center text-xs font-extrabold"></div>
+
         <div class="flex flex-wrap gap-2 border-b pb-2">
           <button id="tab-products-btn" onclick="switchAdminTab('products')" class="px-3 py-1.5 rounded-lg font-extrabold bg-pink-600 text-white">المنتجات</button>
           <button id="tab-categories-btn" onclick="switchAdminTab('categories')" class="px-3 py-1.5 rounded-lg font-extrabold bg-gray-100 text-gray-700">القوائم</button>
@@ -85,8 +92,17 @@
             <div class="font-extrabold text-xs text-gray-600">إضافة لعبة جديدة</div>
             <input id="new-name" type="text" placeholder="اسم اللعبة" class="w-full border rounded-lg px-3 py-2 bg-white" />
             <div class="grid grid-cols-2 gap-2">
-              <input id="new-price" type="number" placeholder="السعر بالجنيه" class="w-full border rounded-lg px-3 py-2 bg-white" />
-              <input id="new-old-price" type="number" placeholder="سعر قبل الخصم (اختياري)" class="w-full border rounded-lg px-3 py-2 bg-white" />
+              <div>
+                <label class="block text-[11px] font-bold mb-1">السعر بعد الخصم (جنيه)</label>
+                <input id="new-price" type="number" placeholder="مثال: 180" class="w-full border rounded-lg px-3 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold mb-1">السعر قبل الخصم (اختياري)</label>
+                <input id="new-old-price" type="number" placeholder="مثال: 210 (يظهر مشطوب)" class="w-full border rounded-lg px-3 py-2 bg-white" />
+              </div>
+            </div>
+            <div class="text-[11px] text-pink-700 bg-pink-50 px-2.5 py-1.5 rounded-lg">
+              مثال العرض: <span class="line-through text-gray-400">210 جنيه</span> ← <span class="font-extrabold">180 جنيه</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <select id="new-cat" class="w-full border rounded-lg px-3 py-2 bg-white"></select>
@@ -178,25 +194,43 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل منتج -->
+  <!-- نافذة تعديل منتج شاملة -->
   <div id="edit-modal" class="fixed inset-0 bg-black/60 hidden z-[60] items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 text-sm">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 text-sm max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="font-extrabold text-base">تعديل المنتج</h3>
         <button onclick="closeEditModal()" class="text-gray-500 font-bold text-xl">&times;</button>
       </div>
       <input id="edit-id" type="hidden" />
-      <input id="edit-name" type="text" placeholder="اسم اللعبة" class="w-full border rounded-lg px-3 py-2" />
-      <div class="grid grid-cols-2 gap-2">
-        <input id="edit-price" type="number" placeholder="السعر" class="w-full border rounded-lg px-3 py-2" />
-        <input id="edit-old-price" type="number" placeholder="سعر قبل الخصم" class="w-full border rounded-lg px-3 py-2" />
+      <div>
+        <label class="block text-xs font-bold mb-1">اسم اللعبة</label>
+        <input id="edit-name" type="text" placeholder="اسم اللعبة" class="w-full border rounded-lg px-3 py-2" />
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <select id="edit-cat" class="w-full border rounded-lg px-3 py-2"></select>
-        <input id="edit-emoji" type="text" placeholder="إيموجي بديل" class="w-full border rounded-lg px-3 py-2" />
+        <div>
+          <label class="block text-xs font-bold mb-1">السعر بعد الخصم (جنيه)</label>
+          <input id="edit-price" type="number" placeholder="مثال: 180" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">السعر قبل الخصم (مشطوب)</label>
+          <input id="edit-old-price" type="number" placeholder="مثال: 210" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+      </div>
+      <div class="text-[11px] text-pink-700 bg-pink-50 px-2.5 py-1.5 rounded-lg">
+        مثال العرض: <span class="line-through text-gray-400">210 جنيه</span> ← <span class="font-extrabold">180 جنيه</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-bold mb-1">القائمة</label>
+          <select id="edit-cat" class="w-full border rounded-lg px-3 py-2"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">إيموجي بديل</label>
+          <input id="edit-emoji" type="text" placeholder="🧸" class="w-full border rounded-lg px-3 py-2" />
+        </div>
       </div>
       <div class="space-y-1">
-        <label class="block text-xs font-bold">تغيير صورة المنتج</label>
+        <label class="block text-xs font-bold">تحميل / تغيير صورة المنتج</label>
         <input type="file" accept="image/*" onchange="handleImageUpload(event, 'edit')" class="w-full border rounded-lg px-2 py-1.5 text-xs" />
         <div id="edit-image-preview" class="hidden flex items-center gap-2 pt-1">
           <img id="edit-image-img" class="w-14 h-14 object-cover rounded-lg border" />
@@ -351,6 +385,28 @@
       if (target === 'new') document.getElementById('new-image').value = '';
     }
 
+    function updateCounters(shownCount) {
+      const total = products.length;
+      const inStock = products.filter(p => p.inStock !== false).length;
+      const outStock = total - inStock;
+
+      document.getElementById('store-counter').innerHTML = `
+        <span>إجمالي المنتجات: <strong class="text-pink-600">${total}</strong></span>
+        <span>المعروض حالياً: <strong>${shownCount}</strong></span>
+        <span class="text-emerald-700">متوفر: ${inStock}</span>
+        <span class="text-red-600">نفد: ${outStock}</span>
+      `;
+
+      const adminBox = document.getElementById('admin-counter');
+      if (adminBox) {
+        adminBox.innerHTML = `
+          <div class="bg-pink-50 text-pink-700 rounded-xl p-2 border border-pink-100">إجمالي: ${total}</div>
+          <div class="bg-emerald-50 text-emerald-700 rounded-xl p-2 border border-emerald-100">متوفر: ${inStock}</div>
+          <div class="bg-red-50 text-red-700 rounded-xl p-2 border border-red-100">نفد: ${outStock}</div>
+        `;
+      }
+    }
+
     function renderProducts() {
       const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
       const list = products.filter(p => {
@@ -359,12 +415,19 @@
         return matchCat && matchQ;
       });
 
+      updateCounters(list.length);
+
       document.getElementById('products').innerHTML = list.map(p => {
         const media = p.image
           ? `<img src="${p.image}" alt="${p.name}" class="w-full h-36 object-cover rounded-xl mb-3 border" />`
           : `<div class="w-full h-36 bg-pink-50 rounded-xl mb-3 flex items-center justify-center text-5xl">${p.emoji || '🧸'}</div>`;
-        const oldPriceHtml = p.oldPrice && p.oldPrice > p.price
-          ? `<span class="text-xs text-gray-400 line-through mr-1">${p.oldPrice}</span>` : '';
+        const hasDiscount = p.oldPrice && Number(p.oldPrice) > Number(p.price);
+        const priceHtml = hasDiscount
+          ? `<div class="flex items-baseline gap-2">
+               <span class="text-xs text-gray-400 line-through">${p.oldPrice}</span>
+               <span class="font-extrabold text-pink-600">${p.price} جنيه</span>
+             </div>`
+          : `<div class="font-extrabold text-pink-600">${p.price} جنيه</div>`;
         const stockBtn = p.inStock !== false
           ? `<button onclick="addToCart(${p.id})" class="bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold px-3 py-2 rounded-xl">أضف للسلة</button>`
           : `<span class="text-xs bg-red-50 text-red-600 font-bold px-2.5 py-1.5 rounded-xl">نفدت الكمية</span>`;
@@ -373,11 +436,14 @@
           <div class="bg-white rounded-2xl p-4 shadow-sm border flex flex-col justify-between">
             <div>
               ${media}
-              <span class="text-[11px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full font-bold">${p.cat}</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full font-bold">${p.cat}</span>
+                ${hasDiscount ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-extrabold">خصم</span>' : ''}
+              </div>
               <h3 class="font-extrabold text-base mt-2">${p.name}</h3>
             </div>
             <div class="mt-4 flex items-center justify-between gap-2">
-              <div class="font-extrabold text-pink-600">${p.price} جنيه ${oldPriceHtml}</div>
+              ${priceHtml}
               ${stockBtn}
             </div>
           </div>
@@ -390,23 +456,30 @@
     function renderAdminList() {
       const box = document.getElementById('admin-products-list');
       if (!box) return;
-      box.innerHTML = products.map(p => `
-        <div class="flex items-center justify-between bg-gray-50 p-2 rounded-lg gap-2 border">
-          <div class="flex items-center gap-2 min-w-0">
-            ${p.image
-              ? `<img src="${p.image}" class="w-10 h-10 object-cover rounded shrink-0" />`
-              : `<div class="w-10 h-10 bg-white border rounded flex items-center justify-center text-lg shrink-0">${p.emoji || '🧸'}</div>`}
-            <div class="min-w-0">
-              <div class="font-bold truncate">${p.name}</div>
-              <div class="text-xs text-gray-500">${p.price} جنيه • ${p.cat} • ${p.inStock !== false ? 'متوفر' : 'نفد'}</div>
+      box.innerHTML = products.map((p, idx) => {
+        const hasDiscount = p.oldPrice && Number(p.oldPrice) > Number(p.price);
+        return `
+          <div class="flex items-center justify-between bg-gray-50 p-2 rounded-lg gap-2 border">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[11px] font-extrabold bg-white border rounded px-1.5 py-0.5 shrink-0">#${idx + 1}</span>
+              ${p.image
+                ? `<img src="${p.image}" class="w-10 h-10 object-cover rounded shrink-0" />`
+                : `<div class="w-10 h-10 bg-white border rounded flex items-center justify-center text-lg shrink-0">${p.emoji || '🧸'}</div>`}
+              <div class="min-w-0">
+                <div class="font-bold truncate">${p.name}</div>
+                <div class="text-xs text-gray-500">
+                  ${hasDiscount ? `<span class="line-through text-gray-400 ml-1">${p.oldPrice}</span>` : ''}
+                  <strong class="text-pink-600">${p.price} جنيه</strong> • ${p.cat} • ${p.inStock !== false ? 'متوفر' : 'نفد'}
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="openEditModal(${p.id})" class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">تعديل</button>
+              <button onclick="deleteProduct(${p.id})" class="bg-red-600 text-white text-xs px-2.5 py-1 rounded">مسح</button>
             </div>
           </div>
-          <div class="flex gap-1 shrink-0">
-            <button onclick="openEditModal(${p.id})" class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">تعديل</button>
-            <button onclick="deleteProduct(${p.id})" class="bg-red-600 text-white text-xs px-2.5 py-1 rounded">مسح</button>
-          </div>
-        </div>
-      `).join('') || '<p class="text-gray-400 text-center">لا توجد منتجات</p>';
+        `;
+      }).join('') || '<p class="text-gray-400 text-center">لا توجد منتجات</p>';
     }
 
     function openEditModal(id) {
