@@ -34,20 +34,18 @@
       <input id="search-input" oninput="renderProducts()" type="text" placeholder="ابحث عن لعبة..." class="bg-white border rounded-xl px-3 py-2 text-sm w-full sm:w-60" />
     </div>
 
-    <!-- عداد المنتجات في المتجر -->
     <div id="store-counter" class="flex flex-wrap items-center justify-between gap-2 bg-white border rounded-xl px-4 py-2.5 text-xs font-bold text-gray-700"></div>
-
     <div id="products" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
   </section>
 
   <!-- سلة المشتريات -->
   <div id="cart-modal" class="fixed inset-0 bg-black/50 hidden z-40 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h2 class="font-extrabold text-lg">سلة المشتريات</h2>
         <button onclick="toggleCart()" class="text-gray-500 font-bold text-xl">&times;</button>
       </div>
-      <div id="cart-items" class="space-y-2 max-h-60 overflow-y-auto text-sm"></div>
+      <div id="cart-items" class="space-y-2 max-h-56 overflow-y-auto text-sm"></div>
       <div class="border-t pt-3 space-y-2 text-sm">
         <div class="flex justify-between font-bold">
           <span>الإجمالي:</span>
@@ -55,6 +53,8 @@
         </div>
         <p id="delivery-note" class="text-xs text-emerald-700 bg-emerald-50 p-2 rounded-lg"></p>
         <input id="customer-name" type="text" placeholder="الاسم" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="customer-phone" type="tel" placeholder="رقم التليفون للتوصيل (مثال: 011...)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="customer-phone-alt" type="tel" placeholder="رقم هاتف آخر للتوصيل (اختياري)" class="w-full border rounded-lg px-3 py-2 text-sm" />
         <input id="customer-address" type="text" placeholder="العنوان في بني مزار" class="w-full border rounded-lg px-3 py-2 text-sm" />
         <button onclick="sendWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl">
           إرسال الطلب عبر واتساب
@@ -77,7 +77,6 @@
       </div>
 
       <div id="admin-panel" class="hidden space-y-4 text-sm">
-        <!-- عداد المنتجات داخل لوحة التحكم -->
         <div id="admin-counter" class="grid grid-cols-3 gap-2 text-center text-xs font-extrabold"></div>
 
         <div class="flex flex-wrap gap-2 border-b pb-2">
@@ -86,23 +85,22 @@
           <button id="tab-settings-btn" onclick="switchAdminTab('settings')" class="px-3 py-1.5 rounded-lg font-extrabold bg-gray-100 text-gray-700">الإعدادات</button>
         </div>
 
-        <!-- تبويب المنتجات -->
         <div id="tab-products" class="space-y-3">
           <div class="bg-gray-50 p-3 rounded-xl space-y-2 border">
             <div class="font-extrabold text-xs text-gray-600">إضافة لعبة جديدة</div>
             <input id="new-name" type="text" placeholder="اسم اللعبة" class="w-full border rounded-lg px-3 py-2 bg-white" />
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-bold mb-1">السعر بعد الخصم (جنيه)</label>
+                <label class="block text-[11px] font-bold mb-1">المبلغ بعد الخصم (الأساسي)</label>
                 <input id="new-price" type="number" placeholder="مثال: 180" class="w-full border rounded-lg px-3 py-2 bg-white" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold mb-1">السعر قبل الخصم (اختياري)</label>
-                <input id="new-old-price" type="number" placeholder="مثال: 210 (يظهر مشطوب)" class="w-full border rounded-lg px-3 py-2 bg-white" />
+                <label class="block text-[11px] font-bold mb-1">المبلغ الأساسي قبل الخصم</label>
+                <input id="new-old-price" type="number" placeholder="مثال: 210 (مشطوب)" class="w-full border rounded-lg px-3 py-2 bg-white" />
               </div>
             </div>
             <div class="text-[11px] text-pink-700 bg-pink-50 px-2.5 py-1.5 rounded-lg">
-              مثال العرض: <span class="line-through text-gray-400">210 جنيه</span> ← <span class="font-extrabold">180 جنيه</span>
+              مثال العرض: <span class="font-extrabold">180 جنيه</span> <span class="line-through text-gray-400">210</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <select id="new-cat" class="w-full border rounded-lg px-3 py-2 bg-white"></select>
@@ -135,7 +133,6 @@
           </button>
         </div>
 
-        <!-- تبويب القوائم / الأقسام -->
         <div id="tab-categories" class="hidden space-y-3">
           <div class="bg-gray-50 p-3 rounded-xl space-y-2 border">
             <div class="font-extrabold text-xs text-gray-600">إضافة قائمة / قسم جديد</div>
@@ -147,7 +144,6 @@
           <div id="admin-categories-list" class="space-y-2"></div>
         </div>
 
-        <!-- تبويب الإعدادات والنسخ الاحتياطي -->
         <div id="tab-settings" class="hidden space-y-3">
           <div>
             <label class="block text-xs font-bold mb-1">اسم المتجر</label>
@@ -208,16 +204,16 @@
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="block text-xs font-bold mb-1">السعر بعد الخصم (جنيه)</label>
+          <label class="block text-xs font-bold mb-1">المبلغ بعد الخصم (الأساسي)</label>
           <input id="edit-price" type="number" placeholder="مثال: 180" class="w-full border rounded-lg px-3 py-2" />
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">السعر قبل الخصم (مشطوب)</label>
+          <label class="block text-xs font-bold mb-1">المبلغ الأساسي قبل الخصم</label>
           <input id="edit-old-price" type="number" placeholder="مثال: 210" class="w-full border rounded-lg px-3 py-2" />
         </div>
       </div>
       <div class="text-[11px] text-pink-700 bg-pink-50 px-2.5 py-1.5 rounded-lg">
-        مثال العرض: <span class="line-through text-gray-400">210 جنيه</span> ← <span class="font-extrabold">180 جنيه</span>
+        مثال العرض: <span class="font-extrabold">180 جنيه</span> <span class="line-through text-gray-400">210</span>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
@@ -424,10 +420,10 @@
         const hasDiscount = p.oldPrice && Number(p.oldPrice) > Number(p.price);
         const priceHtml = hasDiscount
           ? `<div class="flex items-baseline gap-2">
+               <span class="font-extrabold text-lg text-pink-600">${p.price} جنيه</span>
                <span class="text-xs text-gray-400 line-through">${p.oldPrice}</span>
-               <span class="font-extrabold text-pink-600">${p.price} جنيه</span>
              </div>`
-          : `<div class="font-extrabold text-pink-600">${p.price} جنيه</div>`;
+          : `<div class="font-extrabold text-lg text-pink-600">${p.price} جنيه</div>`;
         const stockBtn = p.inStock !== false
           ? `<button onclick="addToCart(${p.id})" class="bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold px-3 py-2 rounded-xl">أضف للسلة</button>`
           : `<span class="text-xs bg-red-50 text-red-600 font-bold px-2.5 py-1.5 rounded-xl">نفدت الكمية</span>`;
@@ -468,8 +464,9 @@
               <div class="min-w-0">
                 <div class="font-bold truncate">${p.name}</div>
                 <div class="text-xs text-gray-500">
-                  ${hasDiscount ? `<span class="line-through text-gray-400 ml-1">${p.oldPrice}</span>` : ''}
-                  <strong class="text-pink-600">${p.price} جنيه</strong> • ${p.cat} • ${p.inStock !== false ? 'متوفر' : 'نفد'}
+                  <strong class="text-pink-600">${p.price} جنيه</strong>
+                  ${hasDiscount ? `<span class="line-through text-gray-400 mr-1">${p.oldPrice}</span>` : ''}
+                  • ${p.cat} • ${p.inStock !== false ? 'متوفر' : 'نفد'}
                 </div>
               </div>
             </div>
@@ -596,11 +593,15 @@
     function sendWhatsApp() {
       if (!cart.length) return alert('السلة فارغة');
       const name = document.getElementById('customer-name').value.trim();
+      const phone = document.getElementById('customer-phone').value.trim();
+      const phoneAlt = document.getElementById('customer-phone-alt').value.trim();
       const addr = document.getElementById('customer-address').value.trim();
+      if (!phone) return alert('من فضلك أدخل رقم التليفون للتوصيل');
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const lines = cart.map(i => `- ${i.name} × ${i.qty} (${i.price * i.qty} جنيه)`).join('%0A');
       const delivery = total >= settings.freeDeliveryMin ? 'مجاني داخل بني مزار' : 'يُحدد حسب الطلب';
-      const msg = `طلب جديد من ${settings.storeName}:%0A${lines}%0Aالإجمالي: ${total} جنيه%0Aالتوصيل: ${delivery} (${settings.deliveryHours})%0Aالاسم: ${name || '-'}%0Aالعنوان: ${addr || '-'}`;
+      const altPhoneLine = phoneAlt ? `%0Aرقم هاتف آخر: ${phoneAlt}` : '';
+      const msg = `طلب جديد من ${settings.storeName}:%0A${lines}%0Aالإجمالي: ${total} جنيه%0Aالتوصيل: ${delivery} (${settings.deliveryHours})%0Aالاسم: ${name || '-'}%0Aتليفون التوصيل: ${phone}${altPhoneLine}%0Aالعنوان: ${addr || '-'}`;
       window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
     }
 
