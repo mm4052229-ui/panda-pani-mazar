@@ -339,7 +339,7 @@
   <footer id="store-footer" class="mt-auto bg-gray-900 text-gray-300 text-center text-xs py-4 px-3"></footer>
 
   <script>
-    const STORE_VERSION = 2;
+    const STORE_VERSION = 3;
 
     const DEFAULT_SETTINGS = {
       storeName: 'باندا بنى مزار',
@@ -351,13 +351,43 @@
       pin: '1234'
     };
 
-    const DEFAULT_CATEGORIES = ['ألعاب ذكاء', 'عرائس ودباديب', 'سيارات وأكشن'];
+    const DEFAULT_CATEGORIES = [
+      'ألعاب ذكاء',
+      'عرائس ودباديب',
+      'سيارات وأكشن',
+      'شخاليل وعضاضات سليكون',
+      'العاب دكتور ومهندس',
+      'لعب متنوعه',
+      'تنميه مهارات',
+      'لعب جماعيه'
+    ];
 
     const DEFAULT_PRODUCTS = [
-      { id: 1, name: 'مكعبات تركيب خشبية', price: 180, oldPrice: 210, stockQty: 8, cat: 'ألعاب ذكاء', emoji: '🧱', image: '', active: true },
-      { id: 2, name: 'دبدوب باندا ناعم', price: 220, oldPrice: null, stockQty: 5, cat: 'عرائس ودباديب', emoji: '🐼', image: '', active: true },
-      { id: 3, name: 'سيارة سباق بريموت', price: 350, oldPrice: 400, stockQty: 3, cat: 'سيارات وأكشن', emoji: '🏎️', image: '', active: true },
-      { id: 4, name: 'لوحة حروف وأرقام مغناطيسية', price: 140, oldPrice: null, stockQty: 6, cat: 'ألعاب ذكاء', emoji: '🔤', image: '', active: true }
+      { id: 1, name: 'شخاليل وعضاضات سليكون', price: 240, oldPrice: 320, stockQty: 2, cat: 'شخاليل وعضاضات سليكون', emoji: '🍼', image: '', active: true },
+      { id: 2, name: 'سرير باونسر أطفال النوع المعدن', price: 865, oldPrice: 1100, stockQty: 4, cat: 'سيارات وأكشن', emoji: '🛏️', image: '', active: true },
+      { id: 3, name: 'لعبه دكتور خامه بيور', price: 240, oldPrice: 260, stockQty: 2, cat: 'العاب دكتور ومهندس', emoji: '🩺', image: '', active: true },
+      { id: 4, name: 'عروسه بوتي بترولي خامه بيور', price: 550, oldPrice: 620, stockQty: 3, cat: 'عرائس ودباديب', emoji: '🪆', image: '', active: true },
+      { id: 5, name: 'دبدوب اسبيدر مان', price: 150, oldPrice: null, stockQty: 0, cat: 'عرائس ودباديب', emoji: '🎁', image: '', active: true },
+      { id: 6, name: 'جم اتارى زمان', price: 110, oldPrice: null, stockQty: 9, cat: 'لعب متنوعه', emoji: '🎮', image: '', active: true },
+      { id: 7, name: 'طقم شخاليل وعضاضات سليكون', price: 260, oldPrice: 320, stockQty: 1, cat: 'شخاليل وعضاضات سليكون', emoji: '🧸', image: '', active: true },
+      { id: 8, name: 'دركسون صوت علبه', price: 180, oldPrice: 210, stockQty: 6, cat: 'لعب متنوعه', emoji: '🎡', image: '', active: true },
+      { id: 9, name: 'طقم عربيات 4 قطع فك وتركيب', price: 150, oldPrice: null, stockQty: 4, cat: 'تنميه مهارات', emoji: '🚧', image: '', active: true },
+      { id: 10, name: 'علبه الوان حجم كبير', price: 240, oldPrice: 260, stockQty: 5, cat: 'لعب متنوعه', emoji: '🎨', image: '', active: true },
+      { id: 11, name: 'كارت مسدس نيشان', price: 160, oldPrice: null, stockQty: 2, cat: 'لعب متنوعه', emoji: '🎯', image: '', active: true },
+      { id: 12, name: 'صيد السمك كبير', price: 280, oldPrice: 320, stockQty: 1, cat: 'لعب جماعيه', emoji: '🐟', image: '', active: true },
+      { id: 13, name: 'شطرنج مغناطيس النوع التقيل', price: 170, oldPrice: null, stockQty: 8, cat: 'لعب جماعيه', emoji: '♟️', image: '', active: true },
+      { id: 14, name: 'استاند ٢ مايك', price: 420, oldPrice: 450, stockQty: 2, cat: 'لعب متنوعه', emoji: '🎤', image: '', active: true },
+      { id: 15, name: 'طقم شخاليل وعضاضات سليكون', price: 260, oldPrice: 280, stockQty: 2, cat: 'ألعاب ذكاء', emoji: '🍼', image: '', active: true },
+      { id: 16, name: 'علبه عروسة بالأدوات', price: 210, oldPrice: 240, stockQty: 4, cat: 'عرائس ودباديب', emoji: '🎀', image: '', active: true },
+      { id: 17, name: 'لعبه مينتسورى الخشبيه', price: 150, oldPrice: null, stockQty: 2, cat: 'تنميه مهارات', emoji: '🧩', image: '', active: true },
+      { id: 18, name: 'لعبه بوكس أطفال', price: 180, oldPrice: 210, stockQty: 8, cat: 'لعب متنوعه', emoji: '🥊', image: '', active: true },
+      { id: 19, name: 'حيوانات مزرعه جلد', price: 150, oldPrice: null, stockQty: 3, cat: 'لعب متنوعه', emoji: '🐄', image: '', active: true },
+      { id: 20, name: 'لعبه سله', price: 320, oldPrice: null, stockQty: 2, cat: 'لعب متنوعه', emoji: '🏀', image: '', active: true },
+      { id: 21, name: 'لعبه نجار أو مهندس', price: 120, oldPrice: null, stockQty: 1, cat: 'العاب دكتور ومهندس', emoji: '🛠️', image: '', active: true },
+      { id: 22, name: 'لعبه تراك', price: 260, oldPrice: 310, stockQty: 1, cat: 'سيارات وأكشن', emoji: '🏎️', image: '', active: true },
+      { id: 23, name: 'علبه خرز كبيره', price: 220, oldPrice: 250, stockQty: 6, cat: 'تنميه مهارات', emoji: '📿', image: '', active: true },
+      { id: 24, name: 'قول واعمل حجم كبير', price: 160, oldPrice: null, stockQty: 4, cat: 'لعب جماعيه', emoji: '🃏', image: '', active: true },
+      { id: 25, name: 'قطار كلاب حجم كبير', price: 350, oldPrice: 420, stockQty: 1, cat: 'لعب متنوعه', emoji: '🚂', image: '', active: true }
     ];
 
     const BANI_MAZAR_KEYWORDS = [
