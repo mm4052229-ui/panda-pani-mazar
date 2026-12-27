@@ -61,9 +61,9 @@
     </div>
 
     <div id="store-counter" class="flex flex-wrap items-center justify-between gap-2 bg-white border rounded-xl px-4 py-2.5 text-xs font-bold text-gray-700">
-        <span>الإجمالي: <strong class="text-pink-600">30</strong></span>
-        <span>المعروض: <strong>30</strong></span>
-        <span class="text-emerald-700">متوفر: 29</span>
+        <span>الإجمالي: <strong class="text-pink-600">31</strong></span>
+        <span>المعروض: <strong>31</strong></span>
+        <span class="text-emerald-700">متوفر: 30</span>
         <span class="text-red-600">نفد: 1</span>
       </div>
     <div id="products" class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="bg-white rounded-2xl p-3.5 shadow-sm border flex flex-row-reverse items-center gap-3">
@@ -456,6 +456,19 @@
               <button onclick="addToCart(1798394030005)" class="bg-gray-900 text-white text-xs font-bold px-3 py-2 rounded-xl">أضف للسلة</button>
             </div>
           </div>
+        </div><div class="bg-white rounded-2xl p-3.5 shadow-sm border flex flex-row-reverse items-center gap-3">
+          <div class="w-24 h-24 bg-pink-50 rounded-xl border flex items-center justify-center text-4xl shrink-0">🧸</div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+            <div>
+              <span class="text-[11px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full font-bold">ألعاب ذكاء</span>
+              <h3 class="font-extrabold text-sm mt-1 truncate">لعبه ميزان الضفدع</h3>
+              <div class="text-[11px] text-gray-500">المتبقي: 6</div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-base text-pink-600">210 جنيه <span class="text-xs text-gray-400 line-through">240</span></div>
+              <button onclick="addToCart(1798398349395)" class="bg-gray-900 text-white text-xs font-bold px-3 py-2 rounded-xl">أضف للسلة</button>
+            </div>
+          </div>
         </div></div>
   </section>
 
@@ -510,8 +523,8 @@
 
       <div id="admin-panel" class="space-y-4 text-sm hidden">
         <div id="admin-counter" class="grid grid-cols-3 gap-2 text-center text-xs font-extrabold">
-        <div class="bg-pink-50 text-pink-700 rounded-xl p-2 border">إجمالي: 30</div>
-        <div class="bg-emerald-50 text-emerald-700 rounded-xl p-2 border">متوفر: 29</div>
+        <div class="bg-pink-50 text-pink-700 rounded-xl p-2 border">إجمالي: 31</div>
+        <div class="bg-emerald-50 text-emerald-700 rounded-xl p-2 border">متوفر: 30</div>
         <div class="bg-red-50 text-red-700 rounded-xl p-2 border">نفد: 1</div>
       </div>
 
@@ -523,7 +536,7 @@
         </div>
 
         <!-- تبويب الجدول المباشر -->
-        <div id="tab-table" class="hidden space-y-3">
+        <div id="tab-table" class="space-y-3 hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3">
             <div class="text-xs font-bold text-amber-900">
               عدّل الأسعار والكميات والأقسام مباشرة في الجدول ثم اضغط «حفظ الجدول».
@@ -1088,6 +1101,24 @@
             <button type="button" onclick="removeSheetRow(29)" class="bg-red-600 text-white px-2 py-1 rounded">×</button>
           </td>
         </tr>
+      
+        <tr data-id="1798398349395" class="border-b">
+          <td class="p-1.5 border"><input type="text" class="sheet-name w-36 border rounded px-2 py-1" value="لعبه ميزان الضفدع"></td>
+          <td class="p-1.5 border"><select class="sheet-cat border rounded px-1.5 py-1 bg-white"><option value="ألعاب ذكاء" selected="">ألعاب ذكاء</option><option value="عرائس ودباديب">عرائس ودباديب</option><option value="سيارات وأكشن">سيارات وأكشن</option><option value="شخاليل وعضاضات سليكون">شخاليل وعضاضات سليكون</option><option value="العاب دكتور ومهندس">العاب دكتور ومهندس</option><option value="لعب متنوعه">لعب متنوعه</option><option value="تنميه مهارات">تنميه مهارات</option><option value="لعب جماعيه">لعب جماعيه</option></select></td>
+          <td class="p-1.5 border"><input type="number" class="sheet-price w-20 border rounded px-1.5 py-1 text-center" value="210"></td>
+          <td class="p-1.5 border"><input type="number" class="sheet-old w-20 border rounded px-1.5 py-1 text-center" value="240"></td>
+          <td class="p-1.5 border"><input type="number" min="0" class="sheet-qty w-16 border rounded px-1.5 py-1 text-center" value="6"></td>
+          <td class="p-1.5 border"><input type="text" class="sheet-emoji w-14 border rounded px-1.5 py-1 text-center" value="🧸"></td>
+          <td class="p-1.5 border text-center">
+            <select class="sheet-active border rounded px-1.5 py-1 bg-white">
+              <option value="1" selected="">متاح</option>
+              <option value="0">مخفي</option>
+            </select>
+          </td>
+          <td class="p-1.5 border text-center">
+            <button type="button" onclick="removeSheetRow(30)" class="bg-red-600 text-white px-2 py-1 rounded">×</button>
+          </td>
+        </tr>
       </tbody>
             </table>
           </div>
@@ -1331,6 +1362,12 @@
             <div class="flex gap-1"><button onclick="openEditModal(1798394030005)" class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">تعديل</button><button onclick="deleteProduct(1798394030005)" class="bg-red-600 text-white text-xs px-2.5 py-1 rounded">مسح</button></div>
           </div>
           <select onchange="moveProductCategory(1798394030005, this.value)" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs font-bold"><option value="ألعاب ذكاء" selected="">نقل إلى: ألعاب ذكاء</option><option value="عرائس ودباديب">نقل إلى: عرائس ودباديب</option><option value="سيارات وأكشن">نقل إلى: سيارات وأكشن</option><option value="شخاليل وعضاضات سليكون">نقل إلى: شخاليل وعضاضات سليكون</option><option value="العاب دكتور ومهندس">نقل إلى: العاب دكتور ومهندس</option><option value="لعب متنوعه">نقل إلى: لعب متنوعه</option><option value="تنميه مهارات">نقل إلى: تنميه مهارات</option><option value="لعب جماعيه">نقل إلى: لعب جماعيه</option></select>
+        </div><div class="bg-gray-50 p-2.5 rounded-lg border space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0"><div class="font-bold truncate">#31 لعبه ميزان الضفدع </div><div class="text-xs text-gray-500">210 جنيه • العدد: 6</div></div>
+            <div class="flex gap-1"><button onclick="openEditModal(1798398349395)" class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">تعديل</button><button onclick="deleteProduct(1798398349395)" class="bg-red-600 text-white text-xs px-2.5 py-1 rounded">مسح</button></div>
+          </div>
+          <select onchange="moveProductCategory(1798398349395, this.value)" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs font-bold"><option value="ألعاب ذكاء" selected="">نقل إلى: ألعاب ذكاء</option><option value="عرائس ودباديب">نقل إلى: عرائس ودباديب</option><option value="سيارات وأكشن">نقل إلى: سيارات وأكشن</option><option value="شخاليل وعضاضات سليكون">نقل إلى: شخاليل وعضاضات سليكون</option><option value="العاب دكتور ومهندس">نقل إلى: العاب دكتور ومهندس</option><option value="لعب متنوعه">نقل إلى: لعب متنوعه</option><option value="تنميه مهارات">نقل إلى: تنميه مهارات</option><option value="لعب جماعيه">نقل إلى: لعب جماعيه</option></select>
         </div></div>
           </div>
 
@@ -1339,7 +1376,7 @@
           </button>
         </div>
 
-        <div id="tab-categories" class="hidden space-y-3">
+        <div id="tab-categories" class="space-y-3 hidden">
           <div class="bg-gray-50 p-3 rounded-xl space-y-2 border">
             <div class="font-extrabold text-xs text-gray-600">إضافة قائمة / قسم جديد</div>
             <div class="flex gap-2">
@@ -1348,7 +1385,7 @@
             </div>
           </div>
           <div id="admin-categories-list" class="space-y-2"><div class="flex items-center justify-between bg-gray-50 p-2 rounded-lg border gap-2">
-          <div><span class="font-bold">ألعاب ذكاء</span> <span class="text-xs text-gray-500">(5)</span></div>
+          <div><span class="font-bold">ألعاب ذكاء</span> <span class="text-xs text-gray-500">(6)</span></div>
           <div class="flex gap-1">
             <button onclick="editCategory('ألعاب ذكاء')" class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">تعديل</button>
             <button onclick="deleteCategory('ألعاب ذكاء')" class="bg-red-600 text-white text-xs px-2.5 py-1 rounded">مسح</button>
@@ -1524,7 +1561,7 @@
 
     const DEFAULT_CATEGORIES = ["ألعاب ذكاء","عرائس ودباديب","سيارات وأكشن","شخاليل وعضاضات سليكون","العاب دكتور ومهندس","لعب متنوعه","تنميه مهارات","لعب جماعيه"];
 
-    const DEFAULT_PRODUCTS = [{"active":true,"id":1798396410117,"name":"ميلكانو 30 شكل","cat":"لعب جماعيه","price":280,"oldPrice":350,"stockQty":3,"emoji":"🎁","image":""},{"active":true,"id":1,"name":"شخاليل وعضاضات سليكون","cat":"شخاليل وعضاضات سليكون","price":240,"oldPrice":320,"stockQty":2,"emoji":"🍼","image":""},{"active":true,"id":2,"name":"سرير باونسر أطفال النوع المعدن","cat":"سيارات وأكشن","price":865,"oldPrice":1100,"stockQty":4,"emoji":"🛏️","image":""},{"active":true,"id":3,"name":"لعبه دكتور خامه بيور","cat":"العاب دكتور ومهندس","price":240,"oldPrice":260,"stockQty":2,"emoji":"🩺","image":""},{"active":true,"id":4,"name":"عروسه بوتي بترولي خامه بيور","cat":"عرائس ودباديب","price":550,"oldPrice":620,"stockQty":3,"emoji":"🪆","image":""},{"active":true,"id":5,"name":"دبدوب اسبيدر مان","cat":"عرائس ودباديب","price":150,"oldPrice":null,"stockQty":0,"emoji":"🎁","image":""},{"active":true,"id":6,"name":"جم اتارى زمان","cat":"لعب متنوعه","price":110,"oldPrice":null,"stockQty":9,"emoji":"🎮","image":""},{"active":true,"id":7,"name":"طقم شخاليل وعضاضات سليكون","cat":"شخاليل وعضاضات سليكون","price":260,"oldPrice":320,"stockQty":1,"emoji":"🧸","image":""},{"active":true,"id":8,"name":"دركسون صوت علبه","cat":"لعب متنوعه","price":180,"oldPrice":210,"stockQty":6,"emoji":"🎡","image":""},{"active":true,"id":9,"name":"طقم عربيات 4 قطع فك وتركيب","cat":"تنميه مهارات","price":150,"oldPrice":null,"stockQty":4,"emoji":"🚧","image":""},{"active":true,"id":10,"name":"علبه الوان حجم كبير","cat":"لعب متنوعه","price":240,"oldPrice":260,"stockQty":5,"emoji":"🎨","image":""},{"active":true,"id":11,"name":"كارت مسدس نيشان","cat":"لعب متنوعه","price":160,"oldPrice":null,"stockQty":2,"emoji":"🎯","image":""},{"active":true,"id":12,"name":"صيد السمك كبير","cat":"لعب جماعيه","price":280,"oldPrice":320,"stockQty":1,"emoji":"🐟","image":""},{"active":true,"id":13,"name":"شطرنج مغناطيس النوع التقيل","cat":"لعب جماعيه","price":170,"oldPrice":null,"stockQty":8,"emoji":"♟️","image":""},{"active":true,"id":14,"name":"استاند ٢ مايك","cat":"لعب متنوعه","price":420,"oldPrice":450,"stockQty":2,"emoji":"🎤","image":""},{"active":true,"id":15,"name":"طقم شخاليل وعضاضات سليكون","cat":"ألعاب ذكاء","price":260,"oldPrice":280,"stockQty":2,"emoji":"🍼","image":""},{"active":true,"id":16,"name":"علبه عروسة بالأدوات","cat":"عرائس ودباديب","price":210,"oldPrice":240,"stockQty":4,"emoji":"🎀","image":""},{"active":true,"id":17,"name":"لعبه مينتسورى الخشبيه","cat":"تنميه مهارات","price":150,"oldPrice":null,"stockQty":2,"emoji":"🧩","image":""},{"active":true,"id":18,"name":"لعبه بوكس أطفال","cat":"لعب متنوعه","price":180,"oldPrice":210,"stockQty":8,"emoji":"🥊","image":""},{"active":true,"id":19,"name":"حيوانات مزرعه جلد","cat":"لعب متنوعه","price":150,"oldPrice":null,"stockQty":3,"emoji":"🐄","image":""},{"active":true,"id":20,"name":"لعبه سله","cat":"لعب متنوعه","price":320,"oldPrice":null,"stockQty":2,"emoji":"🏀","image":""},{"active":true,"id":21,"name":"لعبه نجار أو مهندس","cat":"العاب دكتور ومهندس","price":120,"oldPrice":null,"stockQty":1,"emoji":"🛠️","image":""},{"active":true,"id":22,"name":"لعبه تراك","cat":"سيارات وأكشن","price":260,"oldPrice":310,"stockQty":1,"emoji":"🏎️","image":""},{"active":true,"id":23,"name":"علبه خرز كبيره","cat":"تنميه مهارات","price":220,"oldPrice":250,"stockQty":6,"emoji":"📿","image":""},{"active":true,"id":24,"name":"قول واعمل حجم كبير","cat":"لعب جماعيه","price":160,"oldPrice":null,"stockQty":4,"emoji":"🃏","image":""},{"active":true,"id":25,"name":"قطار كلاب حجم كبير","cat":"لعب متنوعه","price":350,"oldPrice":420,"stockQty":1,"emoji":"🚂","image":""},{"active":true,"id":1798394028446,"name":"كارت ميك اب طبي","cat":"ألعاب ذكاء","price":80,"oldPrice":null,"stockQty":4,"emoji":"🧸","image":""},{"active":true,"id":1798394029159,"name":"كورنكت فور خامه بيور","cat":"ألعاب ذكاء","price":170,"oldPrice":null,"stockQty":1,"emoji":"🧸","image":""},{"active":true,"id":1798394029018,"name":"لعبه ساعه كاميرا","cat":"ألعاب ذكاء","price":80,"oldPrice":null,"stockQty":6,"emoji":"🧸","image":""},{"active":true,"id":1798394030005,"name":"نط الحبل","cat":"ألعاب ذكاء","price":50,"oldPrice":null,"stockQty":3,"emoji":"🧸","image":""}];
+    const DEFAULT_PRODUCTS = [{"id":1798396410117,"name":"ميلكانو 30 شكل","cat":"لعب جماعيه","price":280,"oldPrice":350,"stockQty":3,"emoji":"🎁","image":"","active":true},{"id":1,"name":"شخاليل وعضاضات سليكون","cat":"شخاليل وعضاضات سليكون","price":240,"oldPrice":320,"stockQty":2,"emoji":"🍼","image":"","active":true},{"id":2,"name":"سرير باونسر أطفال النوع المعدن","cat":"سيارات وأكشن","price":865,"oldPrice":1100,"stockQty":4,"emoji":"🛏️","image":"","active":true},{"id":3,"name":"لعبه دكتور خامه بيور","cat":"العاب دكتور ومهندس","price":240,"oldPrice":260,"stockQty":2,"emoji":"🩺","image":"","active":true},{"id":4,"name":"عروسه بوتي بترولي خامه بيور","cat":"عرائس ودباديب","price":550,"oldPrice":620,"stockQty":3,"emoji":"🪆","image":"","active":true},{"id":5,"name":"دبدوب اسبيدر مان","cat":"عرائس ودباديب","price":150,"oldPrice":null,"stockQty":0,"emoji":"🎁","image":"","active":true},{"id":6,"name":"جم اتارى زمان","cat":"لعب متنوعه","price":110,"oldPrice":null,"stockQty":9,"emoji":"🎮","image":"","active":true},{"id":7,"name":"طقم شخاليل وعضاضات سليكون","cat":"شخاليل وعضاضات سليكون","price":260,"oldPrice":320,"stockQty":1,"emoji":"🧸","image":"","active":true},{"id":8,"name":"دركسون صوت علبه","cat":"لعب متنوعه","price":180,"oldPrice":210,"stockQty":6,"emoji":"🎡","image":"","active":true},{"id":9,"name":"طقم عربيات 4 قطع فك وتركيب","cat":"تنميه مهارات","price":150,"oldPrice":null,"stockQty":4,"emoji":"🚧","image":"","active":true},{"id":10,"name":"علبه الوان حجم كبير","cat":"لعب متنوعه","price":240,"oldPrice":260,"stockQty":5,"emoji":"🎨","image":"","active":true},{"id":11,"name":"كارت مسدس نيشان","cat":"لعب متنوعه","price":160,"oldPrice":null,"stockQty":2,"emoji":"🎯","image":"","active":true},{"id":12,"name":"صيد السمك كبير","cat":"لعب جماعيه","price":280,"oldPrice":320,"stockQty":1,"emoji":"🐟","image":"","active":true},{"id":13,"name":"شطرنج مغناطيس النوع التقيل","cat":"لعب جماعيه","price":170,"oldPrice":null,"stockQty":8,"emoji":"♟️","image":"","active":true},{"id":14,"name":"استاند ٢ مايك","cat":"لعب متنوعه","price":420,"oldPrice":450,"stockQty":2,"emoji":"🎤","image":"","active":true},{"id":15,"name":"طقم شخاليل وعضاضات سليكون","cat":"ألعاب ذكاء","price":260,"oldPrice":280,"stockQty":2,"emoji":"🍼","image":"","active":true},{"id":16,"name":"علبه عروسة بالأدوات","cat":"عرائس ودباديب","price":210,"oldPrice":240,"stockQty":4,"emoji":"🎀","image":"","active":true},{"id":17,"name":"لعبه مينتسورى الخشبيه","cat":"تنميه مهارات","price":150,"oldPrice":null,"stockQty":2,"emoji":"🧩","image":"","active":true},{"id":18,"name":"لعبه بوكس أطفال","cat":"لعب متنوعه","price":180,"oldPrice":210,"stockQty":8,"emoji":"🥊","image":"","active":true},{"id":19,"name":"حيوانات مزرعه جلد","cat":"لعب متنوعه","price":150,"oldPrice":null,"stockQty":3,"emoji":"🐄","image":"","active":true},{"id":20,"name":"لعبه سله","cat":"لعب متنوعه","price":320,"oldPrice":null,"stockQty":2,"emoji":"🏀","image":"","active":true},{"id":21,"name":"لعبه نجار أو مهندس","cat":"العاب دكتور ومهندس","price":120,"oldPrice":null,"stockQty":1,"emoji":"🛠️","image":"","active":true},{"id":22,"name":"لعبه تراك","cat":"سيارات وأكشن","price":260,"oldPrice":310,"stockQty":1,"emoji":"🏎️","image":"","active":true},{"id":23,"name":"علبه خرز كبيره","cat":"تنميه مهارات","price":220,"oldPrice":250,"stockQty":6,"emoji":"📿","image":"","active":true},{"id":24,"name":"قول واعمل حجم كبير","cat":"لعب جماعيه","price":160,"oldPrice":null,"stockQty":4,"emoji":"🃏","image":"","active":true},{"id":25,"name":"قطار كلاب حجم كبير","cat":"لعب متنوعه","price":350,"oldPrice":420,"stockQty":1,"emoji":"🚂","image":"","active":true},{"id":1798394028446,"name":"كارت ميك اب طبي","cat":"ألعاب ذكاء","price":80,"oldPrice":null,"stockQty":4,"emoji":"🧸","image":"","active":true},{"id":1798394029159,"name":"كورنكت فور خامه بيور","cat":"ألعاب ذكاء","price":170,"oldPrice":null,"stockQty":1,"emoji":"🧸","image":"","active":true},{"id":1798394029018,"name":"لعبه ساعه كاميرا","cat":"ألعاب ذكاء","price":80,"oldPrice":null,"stockQty":6,"emoji":"🧸","image":"","active":true},{"id":1798394030005,"name":"نط الحبل","cat":"ألعاب ذكاء","price":50,"oldPrice":null,"stockQty":3,"emoji":"🧸","image":"","active":true},{"id":1798398349395,"name":"لعبه ميزان الضفدع","cat":"ألعاب ذكاء","price":210,"oldPrice":240,"stockQty":6,"emoji":"🧸","image":"","active":true}];
 
     const BANI_MAZAR_KEYWORDS = [
       'بني مزار', 'بنى مزار', 'باني مازار', 'bani mazar', 'beni mazar',
