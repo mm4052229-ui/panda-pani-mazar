@@ -110,11 +110,16 @@
         <div id="tab-products" class="space-y-3">
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs text-emerald-900 font-bold">
-              تصدير منتجاتك الحالية لكود جاهز للنشر لكل العملاء (لك فقط)
+              احفظ كل ألعابك الحالية جوه ملف جاهز للرفع للعملاء (لك فقط)
             </div>
-            <button type="button" onclick="copyProductsCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg">
-              📋 نسخ كود المنتجات
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadUpdatedStoreHtml()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg">
+                ⬇️ تحميل index.html جاهز
+              </button>
+              <button type="button" onclick="copyProductsCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg">
+                📋 نسخ كود المنتجات
+              </button>
+            </div>
           </div>
 
           <div class="bg-gray-50 p-3 rounded-xl space-y-2 border">
@@ -539,12 +544,12 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxSide = 600;
+          const maxSide = 400;
           const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
           uploadedImages[target] = dataUrl;
           showImagePreview(target, dataUrl);
         };
@@ -953,12 +958,43 @@
       renderProducts();
     }
 
+    function downloadUpdatedStoreHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('#cart-modal, #admin-modal, #edit-modal').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+      const adminLogin = clone.querySelector('#admin-login');
+      const adminPanel = clone.querySelector('#admin-panel');
+      if (adminLogin) adminLogin.classList.remove('hidden');
+      if (adminPanel) adminPanel.classList.add('hidden');
+
+      let html = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const catsCode = `const DEFAULT_CATEGORIES = ${JSON.stringify(categories)};`;
+      const prodsCode = `const DEFAULT_PRODUCTS = ${JSON.stringify(products)};`;
+      const settingsCode = `const DEFAULT_SETTINGS = ${JSON.stringify(settings)};`;
+
+      html = html
+        .replace(/const DEFAULT_SETTINGS = \{[\s\S]*?\};/, settingsCode)
+        .replace(/const DEFAULT_CATEGORIES = \[[\s\S]*?\];/, catsCode)
+        .replace(/const DEFAULT_PRODUCTS = \[[\s\S]*?\];/, prodsCode);
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
     function copyProductsCode() {
-      const payload = { categories, products };
       const code = `const DEFAULT_CATEGORIES = ${JSON.stringify(categories, null, 2)};\nconst DEFAULT_PRODUCTS = ${JSON.stringify(products, null, 2)};`;
       if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(code)
-          .then(() => alert('تم نسخ كود المنتجات والقوائم! ابعتهولي أو الصقه مكان DEFAULT_PRODUCTS في الملف.'))
+          .then(() => alert('تم نسخ كود المنتجات والقوائم!'))
           .catch(() => prompt('انسخ الكود التالي:', code));
       } else {
         prompt('انسخ الكود التالي:', code);
