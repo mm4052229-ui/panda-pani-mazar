@@ -142,7 +142,7 @@
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs text-emerald-900 font-extrabold">
-                📦 حفظ ونشر المتجر الكامل (لك فقط داخل لوحة التحكم)
+                📦 حفظ ونشر المتجر الكامل (بيظهر لكل الناس فوراً)
               </div>
               <button type="button" onclick="refreshFullCodeBox()" class="text-[11px] underline font-bold text-emerald-800">
                 تحديث الكود
@@ -339,6 +339,8 @@
   <footer id="store-footer" class="mt-auto bg-gray-900 text-gray-300 text-center text-xs py-4 px-3"></footer>
 
   <script>
+    const STORE_VERSION = 1;
+
     const DEFAULT_SETTINGS = {
       storeName: 'باندا بنى مزار',
       whatsapp: '201128127979',
@@ -369,6 +371,15 @@
       'سمالوط', 'مطاي', 'ديرمواس', 'ملوي', 'أسيوط', 'سوهاج', 'أسوان', 'الفيوم', 'بني سويف'
     ];
 
+    // كسر الكاش تلقائياً عند وجود نسخة أحدث على GitHub
+    const savedVersion = Number(localStorage.getItem('panda_store_version') || 0);
+    if (savedVersion < STORE_VERSION) {
+      localStorage.removeItem('panda_settings');
+      localStorage.removeItem('panda_categories');
+      localStorage.removeItem('panda_products');
+      localStorage.setItem('panda_store_version', String(STORE_VERSION));
+    }
+
     let settings = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('panda_settings') || '{}') };
     let ghConfig = JSON.parse(localStorage.getItem('panda_gh_config') || '{"owner":"mm4052229-ui","repo":"panda-bani-zazar","branch":"main","token":""}');
     let categories = JSON.parse(localStorage.getItem('panda_categories') || 'null') || [...DEFAULT_CATEGORIES];
@@ -379,6 +390,7 @@
 
     function saveState() {
       try {
+        localStorage.setItem('panda_store_version', String(STORE_VERSION));
         localStorage.setItem('panda_settings', JSON.stringify(settings));
         localStorage.setItem('panda_categories', JSON.stringify(categories));
         localStorage.setItem('panda_products', JSON.stringify(products));
@@ -386,6 +398,50 @@
         refreshFullCodeBox();
       } catch (e) {
         alert('مساحة التخزين في المتصفح ممتلئة، جرّب تقليل عدد الصور الكبيرة أو مسح صورة قديمة.');
+      }
+    }
+
+    // مزامنة تلقائية مع Google Sheets CSV لو الرابط مضاف في الإعدادات
+    async function syncFromGoogleSheet() {
+      const url = (settings.sheetCsvUrl || '').trim();
+      if (!url || !url.includes('http')) return;
+      try {
+        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
+        if (!res.ok) return;
+        const text = await res.text();
+        const rows = text.split(/\r?\n/).filter(r => r.trim());
+        if (rows.length < 2) return;
+        const parsed = [];
+        const newCats = new Set(categories);
+        for (let i = 1; i < rows.length; i++) {
+          const cols = rows[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+          const name = cols[1];
+          if (!name) continue;
+          const cat = cols[2] || 'عام';
+          newCats.add(cat);
+          const price = Number(cols[3] || 0);
+          const oldPrice = Number(cols[4] || 0);
+          parsed.push({
+            id: Number(cols[0]) || i,
+            name,
+            cat,
+            price,
+            oldPrice: oldPrice > price ? oldPrice : null,
+            stockQty: Number(cols[5] || 0),
+            emoji: cols[6] || '🧸',
+            image: cols[7] || '',
+            active: String(cols[8] || 'TRUE').toUpperCase() !== 'FALSE'
+          });
+        }
+        if (parsed.length) {
+          products = parsed;
+          categories = [...newCats];
+          renderCategories();
+          renderProducts();
+          renderSheetEditor();
+        }
+      } catch (e) {
+        console.log('CSV sync skipped:', e.message);
       }
     }
 
@@ -461,7 +517,7 @@
       renderCategories();
       renderProducts();
       renderSheetEditor();
-      alert('تم حفظ الجدول وتحديث المتجر بنجاح!');
+      alert('تم حفظ الجدول! اضغط «حفظ ونشر على GitHub» عشان يظهر للناس فوراً.');
     }
 
     function toBase64Utf8(str) {
@@ -503,7 +559,7 @@
           })
         });
         if (!putRes.ok) throw new Error((await putRes.json().catch(() => ({}))).message || `فشل النشر (${putRes.status})`);
-        alert('✅ تم الحفظ والنشر على GitHub بنجاح!');
+        alert('✅ تم الحفظ والنشر على GitHub بنجاح! سيظهر للجميع خلال دقيقة.');
       } catch (err) {
         alert(`تعذر النشر: ${err.message}`);
       } finally {
@@ -859,7 +915,7 @@
         token: document.getElementById('gh-token').value.trim()
       };
       localStorage.setItem('panda_gh_config', JSON.stringify(ghConfig));
-      saveState(); applyBranding(); updateCartUI();
+      saveState(); applyBranding(); updateCartUI(); syncFromGoogleSheet();
       alert('تم حفظ الإعدادات');
     }
 
@@ -888,7 +944,7 @@
       document.getElementById('new-old-price').value = '';
       document.getElementById('new-stock-qty').value = '';
       clearUploadedImage('new');
-      alert('تمت إضافة اللعبة');
+      alert('تمت إضافة اللعبة! اضغط «حفظ ونشر على GitHub» عشان تظهر للجميع.');
     }
 
     function resetProducts() {
@@ -909,7 +965,9 @@
 
       let fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
       const safeJson = obj => JSON.stringify(obj).replace(/</g, '\\u003c');
+      const nextVersion = STORE_VERSION + 1;
       return fullHtml
+        .replace(/const STORE_VERSION = \d+;/, `const STORE_VERSION = ${nextVersion};`)
         .replace(/const DEFAULT_SETTINGS = \{[\s\S]*?\};/, `const DEFAULT_SETTINGS = ${safeJson(settings)};`)
         .replace(/const DEFAULT_CATEGORIES = \[[\s\S]*?\];/, `const DEFAULT_CATEGORIES = ${safeJson(categories)};`)
         .replace(/const DEFAULT_PRODUCTS = \[[\s\S]*?\];/, `const DEFAULT_PRODUCTS = ${safeJson(products)};`);
@@ -958,7 +1016,11 @@
       reader.readAsText(file);
     }
 
-    applyBranding(); renderCategories(); renderProducts(); updateCartUI();
+    applyBranding();
+    renderCategories();
+    renderProducts();
+    updateCartUI();
+    syncFromGoogleSheet();
   </script>
 </body>
 </html>
