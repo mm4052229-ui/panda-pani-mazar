@@ -29,7 +29,6 @@
   </header>
 
   <section class="max-w-5xl mx-auto w-full px-4 pt-5 space-y-4">
-    <!-- بانر جروب فيسبوك -->
     <div class="bg-gradient-to-l from-blue-600 to-indigo-700 text-white rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
       <div class="text-xs sm:text-sm font-bold">
         انضم لجروب متجر باندا بنى مزار لمتابعة العروض والألعاب الجديدة أول بأول
@@ -87,7 +86,7 @@
 
   <!-- لوحة التحكم -->
   <div id="admin-modal" class="fixed inset-0 bg-black/50 hidden z-50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h2 class="font-extrabold text-lg">لوحة تحكم باندا بنى مزار</h2>
         <button onclick="closeAdmin()" class="text-gray-500 font-bold text-xl">&times;</button>
@@ -103,8 +102,40 @@
 
         <div class="flex flex-wrap gap-2 border-b pb-2">
           <button id="tab-products-btn" onclick="switchAdminTab('products')" class="px-3 py-1.5 rounded-lg font-extrabold bg-pink-600 text-white">المنتجات</button>
+          <button id="tab-table-btn" onclick="switchAdminTab('table')" class="px-3 py-1.5 rounded-lg font-extrabold bg-gray-100 text-gray-700">الجدول</button>
           <button id="tab-categories-btn" onclick="switchAdminTab('categories')" class="px-3 py-1.5 rounded-lg font-extrabold bg-gray-100 text-gray-700">القوائم</button>
           <button id="tab-settings-btn" onclick="switchAdminTab('settings')" class="px-3 py-1.5 rounded-lg font-extrabold bg-gray-100 text-gray-700">الإعدادات</button>
+        </div>
+
+        <!-- تبويب الجدول المباشر -->
+        <div id="tab-table" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div class="text-xs font-bold text-amber-900">
+              عدّل الأسعار والكميات والأقسام مباشرة في الجدول ثم اضغط «حفظ الجدول».
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="addSheetRow()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg">+ صف جديد</button>
+              <button type="button" onclick="saveSheetTable()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg">💾 حفظ الجدول</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-xs border-collapse bg-white">
+              <thead class="bg-gray-100 text-gray-700 font-extrabold">
+                <tr>
+                  <th class="p-2 border text-right">الاسم</th>
+                  <th class="p-2 border text-right">القسم</th>
+                  <th class="p-2 border text-center">السعر</th>
+                  <th class="p-2 border text-center">قبل الخصم</th>
+                  <th class="p-2 border text-center">العدد</th>
+                  <th class="p-2 border text-center">إيموجي</th>
+                  <th class="p-2 border text-center">الحالة</th>
+                  <th class="p-2 border text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="sheet-editor-body"></tbody>
+            </table>
+          </div>
         </div>
 
         <div id="tab-products" class="space-y-3">
@@ -203,7 +234,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">رابط Google Sheets CSV (اختياري)</label>
-            <input id="cfg-sheet-csv" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full border rounded-lg px-3 py-2" />
+            <input id="cfg-sheet-csv" type="url" placeholder="اتركه فارغاً إذا كنت تستخدم الجدول الداخلي" class="w-full border rounded-lg px-3 py-2" />
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -321,10 +352,10 @@
     const DEFAULT_CATEGORIES = ['ألعاب ذكاء', 'عرائس ودباديب', 'سيارات وأكشن'];
 
     const DEFAULT_PRODUCTS = [
-      { id: 1, name: 'مكعبات تركيب خشبية', price: 180, oldPrice: 210, stockQty: 8, cat: 'ألعاب ذكاء', emoji: '🧱', image: '' },
-      { id: 2, name: 'دبدوب باندا ناعم', price: 220, oldPrice: null, stockQty: 5, cat: 'عرائس ودباديب', emoji: '🐼', image: '' },
-      { id: 3, name: 'سيارة سباق بريموت', price: 350, oldPrice: 400, stockQty: 3, cat: 'سيارات وأكشن', emoji: '🏎️', image: '' },
-      { id: 4, name: 'لوحة حروف وأرقام مغناطيسية', price: 140, oldPrice: null, stockQty: 6, cat: 'ألعاب ذكاء', emoji: '🔤', image: '' }
+      { id: 1, name: 'مكعبات تركيب خشبية', price: 180, oldPrice: 210, stockQty: 8, cat: 'ألعاب ذكاء', emoji: '🧱', image: '', active: true },
+      { id: 2, name: 'دبدوب باندا ناعم', price: 220, oldPrice: null, stockQty: 5, cat: 'عرائس ودباديب', emoji: '🐼', image: '', active: true },
+      { id: 3, name: 'سيارة سباق بريموت', price: 350, oldPrice: 400, stockQty: 3, cat: 'سيارات وأكشن', emoji: '🏎️', image: '', active: true },
+      { id: 4, name: 'لوحة حروف وأرقام مغناطيسية', price: 140, oldPrice: null, stockQty: 6, cat: 'ألعاب ذكاء', emoji: '🔤', image: '', active: true }
     ];
 
     const BANI_MAZAR_KEYWORDS = [
@@ -341,7 +372,7 @@
     let settings = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('panda_settings') || '{}') };
     let ghConfig = JSON.parse(localStorage.getItem('panda_gh_config') || '{"owner":"mm4052229-ui","repo":"panda-bani-zazar","branch":"main","token":""}');
     let categories = JSON.parse(localStorage.getItem('panda_categories') || 'null') || [...DEFAULT_CATEGORIES];
-    let products = JSON.parse(localStorage.getItem('panda_products') || 'null') || [...DEFAULT_PRODUCTS];
+    let products = (JSON.parse(localStorage.getItem('panda_products') || 'null') || [...DEFAULT_PRODUCTS]).map(p => ({ active: true, ...p }));
     let cart = JSON.parse(localStorage.getItem('panda_cart') || '[]');
     let activeCat = 'الكل';
     let uploadedImages = { new: '', edit: '' };
@@ -356,6 +387,81 @@
       } catch (e) {
         alert('مساحة التخزين في المتصفح ممتلئة، جرّب تقليل عدد الصور الكبيرة أو مسح صورة قديمة.');
       }
+    }
+
+    function escapeAttr(val) {
+      return String(val ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    function renderSheetEditor() {
+      const tbody = document.getElementById('sheet-editor-body');
+      if (!tbody) return;
+      const catOpts = name => categories.map(c => `<option value="${escapeAttr(c)}" ${c === name ? 'selected' : ''}>${c}</option>`).join('');
+
+      tbody.innerHTML = products.map((p, idx) => `
+        <tr data-id="${p.id}" class="border-b">
+          <td class="p-1.5 border"><input type="text" class="sheet-name w-36 border rounded px-2 py-1" value="${escapeAttr(p.name)}" /></td>
+          <td class="p-1.5 border"><select class="sheet-cat border rounded px-1.5 py-1 bg-white">${catOpts(p.cat)}</select></td>
+          <td class="p-1.5 border"><input type="number" class="sheet-price w-20 border rounded px-1.5 py-1 text-center" value="${Number(p.price || 0)}" /></td>
+          <td class="p-1.5 border"><input type="number" class="sheet-old w-20 border rounded px-1.5 py-1 text-center" value="${p.oldPrice ?? ''}" /></td>
+          <td class="p-1.5 border"><input type="number" min="0" class="sheet-qty w-16 border rounded px-1.5 py-1 text-center" value="${Number(p.stockQty ?? 0)}" /></td>
+          <td class="p-1.5 border"><input type="text" class="sheet-emoji w-14 border rounded px-1.5 py-1 text-center" value="${escapeAttr(p.emoji || '🧸')}" /></td>
+          <td class="p-1.5 border text-center">
+            <select class="sheet-active border rounded px-1.5 py-1 bg-white">
+              <option value="1" ${p.active !== false ? 'selected' : ''}>متاح</option>
+              <option value="0" ${p.active === false ? 'selected' : ''}>مخفي</option>
+            </select>
+          </td>
+          <td class="p-1.5 border text-center">
+            <button type="button" onclick="removeSheetRow(${idx})" class="bg-red-600 text-white px-2 py-1 rounded">×</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function addSheetRow() {
+      const id = Date.now() + Math.floor(Math.random() * 1000);
+      products.push({ id, name: '', price: 0, oldPrice: null, stockQty: 1, cat: categories[0] || 'ألعاب ذكاء', emoji: '🧸', image: '', active: true });
+      renderSheetEditor();
+    }
+
+    function removeSheetRow(idx) {
+      products.splice(idx, 1);
+      renderSheetEditor();
+    }
+
+    function saveSheetTable() {
+      const rows = [...document.querySelectorAll('#sheet-editor-body tr')];
+      const updated = [];
+      for (const row of rows) {
+        const id = Number(row.dataset.id) || (Date.now() + Math.floor(Math.random() * 1000));
+        const existing = products.find(p => p.id === id) || { image: '' };
+        const name = row.querySelector('.sheet-name').value.trim();
+        if (!name) continue;
+        const cat = row.querySelector('.sheet-cat').value || categories[0] || 'ألعاب ذكاء';
+        const price = Math.max(0, Number(row.querySelector('.sheet-price').value || 0));
+        const oldVal = Number(row.querySelector('.sheet-old').value || 0);
+        const stockQty = Math.max(0, Number(row.querySelector('.sheet-qty').value || 0));
+        const emoji = row.querySelector('.sheet-emoji').value.trim() || '🧸';
+        const active = row.querySelector('.sheet-active').value === '1';
+        updated.push({
+          id,
+          name,
+          cat,
+          price,
+          oldPrice: oldVal > price ? oldVal : null,
+          stockQty,
+          emoji,
+          image: existing.image || '',
+          active
+        });
+      }
+      products = updated;
+      saveState();
+      renderCategories();
+      renderProducts();
+      renderSheetEditor();
+      alert('تم حفظ الجدول وتحديث المتجر بنجاح!');
     }
 
     function toBase64Utf8(str) {
@@ -381,37 +487,23 @@
 
       try {
         const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/index.html`;
-        const headers = {
-          'Authorization': `Bearer ${token}`,
-          'Accept': 'application/vnd.github+json'
-        };
-
+        const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
         let sha = '';
         const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
-        if (getRes.ok) {
-          const current = await getRes.json();
-          sha = current.sha || '';
-        }
-
-        const content = toBase64Utf8(buildFullStoreHtml());
-        const body = {
-          message: 'تحديث منتجات باندا بنى مزار من لوحة التحكم',
-          content,
-          branch,
-          ...(sha ? { sha } : {})
-        };
+        if (getRes.ok) sha = (await getRes.json()).sha || '';
 
         const putRes = await fetch(apiUrl, {
           method: 'PUT',
           headers: { ...headers, 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+          body: JSON.stringify({
+            message: 'تحديث منتجات باندا بنى مزار من لوحة التحكم',
+            content: toBase64Utf8(buildFullStoreHtml()),
+            branch,
+            ...(sha ? { sha } : {})
+          })
         });
-
-        if (!putRes.ok) {
-          const errData = await putRes.json().catch(() => ({}));
-          throw new Error(errData.message || `فشل النشر (${putRes.status})`);
-        }
-        alert('✅ تم الحفظ والنشر على GitHub بنجاح! سيظهر التحديث للعملاء خلال ثوانٍ.');
+        if (!putRes.ok) throw new Error((await putRes.json().catch(() => ({}))).message || `فشل النشر (${putRes.status})`);
+        alert('✅ تم الحفظ والنشر على GitHub بنجاح!');
       } catch (err) {
         alert(`تعذر النشر: ${err.message}`);
       } finally {
@@ -435,12 +527,8 @@
       if (!clean) return { ok: false, msg: 'من فضلك اكتب العنوان داخل بني مزار.' };
       const hasBaniMazar = BANI_MAZAR_KEYWORDS.some(k => clean.includes(k.toLowerCase()));
       const hasOutside = OUTSIDE_KEYWORDS.some(k => clean.includes(k.toLowerCase()));
-      if (hasOutside && !hasBaniMazar) {
-        return { ok: false, msg: 'عذراً، تم رفض الطلب لأن العنوان خارج بني مزار. التوصيل متاح داخل بني مزار فقط.' };
-      }
-      if (!hasBaniMazar) {
-        return { ok: false, msg: 'عذراً، لا يمكن إتمام الطلب؛ اكتب بوضوح أن العنوان داخل بني مزار (التوصيل خارج بني مزار مرفوض).' };
-      }
+      if (hasOutside && !hasBaniMazar) return { ok: false, msg: 'التوصيل متاح داخل بني مزار فقط.' };
+      if (!hasBaniMazar) return { ok: false, msg: 'اكتب بوضوح أن العنوان داخل بني مزار.' };
       return { ok: true, msg: '' };
     }
 
@@ -483,23 +571,23 @@
 
     function addCategory() {
       const name = document.getElementById('new-cat-name').value.trim();
-      if (!name) return alert('اكتب اسم القائمة');
-      if (categories.includes(name)) return alert('القائمة موجودة بالفعل');
+      if (!name || categories.includes(name)) return;
       categories.push(name);
       saveState();
       document.getElementById('new-cat-name').value = '';
       renderCategories();
+      renderSheetEditor();
     }
 
     function editCategory(oldName) {
       const nextName = prompt('اكتب الاسم الجديد للقائمة:', oldName);
-      if (nextName === null) return;
+      if (!nextName) return;
       const clean = nextName.trim();
       if (!clean || (clean !== oldName && categories.includes(clean))) return;
       categories = categories.map(c => c === oldName ? clean : c);
       products = products.map(p => p.cat === oldName ? { ...p, cat: clean } : p);
       if (activeCat === oldName) activeCat = clean;
-      saveState(); renderCategories(); renderProducts();
+      saveState(); renderCategories(); renderProducts(); renderSheetEditor();
     }
 
     function deleteCategory(catName) {
@@ -507,7 +595,7 @@
       const fallback = categories.find(c => c !== catName) || 'عام';
       products = products.map(p => p.cat === catName ? { ...p, cat: fallback } : p);
       categories = categories.filter(c => c !== catName);
-      saveState(); renderCategories(); renderProducts();
+      saveState(); renderCategories(); renderProducts(); renderSheetEditor();
     }
 
     function renderAdminCategories() {
@@ -530,7 +618,7 @@
       const p = products.find(item => item.id === productId);
       if (!p || !newCat || p.cat === newCat) return;
       p.cat = newCat;
-      saveState(); renderCategories(); renderProducts();
+      saveState(); renderCategories(); renderProducts(); renderSheetEditor();
     }
 
     function handleImageUpload(event, target) {
@@ -569,8 +657,9 @@
     }
 
     function updateCounters(shownCount) {
-      const total = products.length;
-      const inStock = products.filter(p => Number(p.stockQty ?? 0) > 0).length;
+      const visibleProducts = products.filter(p => p.active !== false);
+      const total = visibleProducts.length;
+      const inStock = visibleProducts.filter(p => Number(p.stockQty ?? 0) > 0).length;
       document.getElementById('store-counter').innerHTML = `
         <span>الإجمالي: <strong class="text-pink-600">${total}</strong></span>
         <span>المعروض: <strong>${shownCount}</strong></span>
@@ -587,7 +676,7 @@
 
     function renderProducts() {
       const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-      const list = products.filter(p => (activeCat === 'الكل' || p.cat === activeCat) && (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)));
+      const list = products.filter(p => p.active !== false && (activeCat === 'الكل' || p.cat === activeCat) && (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)));
       updateCounters(list.length);
       document.getElementById('products').innerHTML = list.map(p => {
         const qty = Number(p.stockQty ?? 0);
@@ -619,7 +708,7 @@
         const moveOptions = categories.map(c => `<option value="${c}" ${p.cat === c ? 'selected' : ''}>نقل إلى: ${c}</option>`).join('');
         return `<div class="bg-gray-50 p-2.5 rounded-lg border space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0"><div class="font-bold truncate">#${idx + 1} ${p.name}</div><div class="text-xs text-gray-500">${p.price} جنيه • العدد: ${qty}</div></div>
+            <div class="min-w-0"><div class="font-bold truncate">#${idx + 1} ${p.name} ${p.active === false ? '(مخفي)' : ''}</div><div class="text-xs text-gray-500">${p.price} جنيه • العدد: ${qty}</div></div>
             <div class="flex gap-1"><button onclick="openEditModal(${p.id})" class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">تعديل</button><button onclick="deleteProduct(${p.id})" class="bg-red-600 text-white text-xs px-2.5 py-1 rounded">مسح</button></div>
           </div>
           <select onchange="moveProductCategory(${p.id}, this.value)" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs font-bold">${moveOptions}</select>
@@ -660,19 +749,19 @@
       p.cat = document.getElementById('edit-cat').value;
       p.emoji = document.getElementById('edit-emoji').value.trim() || '🧸';
       p.image = uploadedImages.edit || '';
-      saveState(); closeEditModal(); renderCategories(); renderProducts(); updateCartUI();
+      saveState(); closeEditModal(); renderCategories(); renderProducts(); renderSheetEditor(); updateCartUI();
     }
 
     function deleteProduct(id) {
       if (!confirm('مسح هذه اللعبة؟')) return;
       products = products.filter(item => item.id !== id);
       cart = cart.filter(item => item.id !== id);
-      saveState(); renderCategories(); renderProducts(); updateCartUI();
+      saveState(); renderCategories(); renderProducts(); renderSheetEditor(); updateCartUI();
     }
 
     function addToCart(id) {
       const prod = products.find(p => p.id === id);
-      if (!prod || Number(prod.stockQty ?? 0) <= 0) return alert('نفدت الكمية');
+      if (!prod || prod.active === false || Number(prod.stockQty ?? 0) <= 0) return alert('نفدت الكمية');
       const found = cart.find(i => i.id === id);
       if (found) found.qty = Math.min(Number(prod.stockQty), found.qty + 1);
       else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
@@ -726,16 +815,17 @@
       if (document.getElementById('admin-pin').value === settings.pin) {
         document.getElementById('admin-login').classList.add('hidden');
         document.getElementById('admin-panel').classList.remove('hidden');
-        fillSettingsForm(); renderCategories(); renderProducts(); refreshFullCodeBox();
+        fillSettingsForm(); renderCategories(); renderProducts(); renderSheetEditor(); refreshFullCodeBox();
       } else alert('الرمز غير صحيح');
     }
 
     function switchAdminTab(tab) {
-      ['products', 'categories', 'settings'].forEach(t => {
+      ['products', 'table', 'categories', 'settings'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`tab-${t}-btn`).className = `px-3 py-1.5 rounded-lg font-extrabold ${t === tab ? 'bg-pink-600 text-white' : 'bg-gray-100 text-gray-700'}`;
       });
       if (tab === 'products') refreshFullCodeBox();
+      if (tab === 'table') renderSheetEditor();
     }
 
     function fillSettingsForm() {
@@ -789,9 +879,10 @@
         stockQty: Math.max(0, Number(document.getElementById('new-stock-qty').value || 0)),
         cat: document.getElementById('new-cat').value,
         emoji: document.getElementById('new-emoji').value.trim() || '🎁',
-        image: uploadedImages.new || ''
+        image: uploadedImages.new || '',
+        active: true
       });
-      saveState(); renderCategories(); renderProducts();
+      saveState(); renderCategories(); renderProducts(); renderSheetEditor();
       document.getElementById('new-name').value = '';
       document.getElementById('new-price').value = '';
       document.getElementById('new-old-price').value = '';
@@ -803,7 +894,7 @@
     function resetProducts() {
       if (!confirm('استعادة الافتراضي؟')) return;
       categories = [...DEFAULT_CATEGORIES]; products = [...DEFAULT_PRODUCTS];
-      saveState(); renderCategories(); renderProducts();
+      saveState(); renderCategories(); renderProducts(); renderSheetEditor();
     }
 
     function buildFullStoreHtml() {
@@ -859,8 +950,8 @@
           const parsed = JSON.parse(reader.result);
           if (parsed.settings) settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
           if (Array.isArray(parsed.categories)) categories = parsed.categories;
-          if (Array.isArray(parsed.products)) products = parsed.products;
-          saveState(); applyBranding(); fillSettingsForm(); renderCategories(); renderProducts(); updateCartUI();
+          if (Array.isArray(parsed.products)) products = parsed.products.map(p => ({ active: true, ...p }));
+          saveState(); applyBranding(); fillSettingsForm(); renderCategories(); renderProducts(); renderSheetEditor(); updateCartUI();
           alert('تم الاستيراد');
         } catch { alert('ملف غير صالح'); }
       };
