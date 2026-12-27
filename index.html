@@ -371,7 +371,6 @@
       'سمالوط', 'مطاي', 'ديرمواس', 'ملوي', 'أسيوط', 'سوهاج', 'أسوان', 'الفيوم', 'بني سويف'
     ];
 
-    // كسر الكاش تلقائياً عند وجود نسخة أحدث على GitHub
     const savedVersion = Number(localStorage.getItem('panda_store_version') || 0);
     if (savedVersion < STORE_VERSION) {
       localStorage.removeItem('panda_settings');
@@ -401,7 +400,6 @@
       }
     }
 
-    // مزامنة تلقائية مع Google Sheets CSV لو الرابط مضاف في الإعدادات
     async function syncFromGoogleSheet() {
       const url = (settings.sheetCsvUrl || '').trim();
       if (!url || !url.includes('http')) return;
@@ -501,22 +499,13 @@
         const emoji = row.querySelector('.sheet-emoji').value.trim() || '🧸';
         const active = row.querySelector('.sheet-active').value === '1';
         updated.push({
-          id,
-          name,
-          cat,
-          price,
+          id, name, cat, price,
           oldPrice: oldVal > price ? oldVal : null,
-          stockQty,
-          emoji,
-          image: existing.image || '',
-          active
+          stockQty, emoji, image: existing.image || '', active
         });
       }
       products = updated;
-      saveState();
-      renderCategories();
-      renderProducts();
-      renderSheetEditor();
+      saveState(); renderCategories(); renderProducts(); renderSheetEditor();
       alert('تم حفظ الجدول! اضغط «حفظ ونشر على GitHub» عشان يظهر للناس فوراً.');
     }
 
@@ -631,8 +620,7 @@
       categories.push(name);
       saveState();
       document.getElementById('new-cat-name').value = '';
-      renderCategories();
-      renderSheetEditor();
+      renderCategories(); renderSheetEditor();
     }
 
     function editCategory(oldName) {
