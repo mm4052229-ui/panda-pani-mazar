@@ -108,18 +108,30 @@
         </div>
 
         <div id="tab-products" class="space-y-3">
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs text-emerald-900 font-bold">
-              احفظ كل ألعابك الحالية جوه ملف جاهز للرفع للعملاء (لك فقط)
+          <!-- خانة عرض ونسخ الكود الكامل للبرنامج (لك فقط داخل لوحة التحكم) -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-emerald-900 font-extrabold">
+                📦 كود المتجر الكامل (محدّث بكل الألعاب والأسعار الجديدة)
+              </div>
+              <button type="button" onclick="refreshFullCodeBox()" class="text-[11px] underline font-bold text-emerald-800">
+                تحديث الكود
+              </button>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <textarea id="full-code-box" readonly dir="ltr"
+              class="w-full h-36 bg-white border border-emerald-300 rounded-lg p-2 text-[11px] font-mono text-left focus:outline-none"
+              placeholder="سيظهر هنا الكود الكامل تلقائياً..."></textarea>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="copyProductsCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg">
+                📋 نسخ الكود الكامل
+              </button>
               <button type="button" onclick="downloadUpdatedStoreHtml()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg">
                 ⬇️ تحميل index.html جاهز
               </button>
-              <button type="button" onclick="copyProductsCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg">
-                📋 نسخ كود المنتجات
-              </button>
             </div>
+            <p class="text-[11px] text-emerald-800">
+              انسخ الكود من الخانة فوق أو اضغط «نسخ الكود الكامل» وحطه مكان الكود القديم في GitHub، وهتظهر كل الألعاب والأسعار الجديدة لكل الناس.
+            </p>
           </div>
 
           <div class="bg-gray-50 p-3 rounded-xl space-y-2 border">
@@ -330,6 +342,7 @@
         localStorage.setItem('panda_categories', JSON.stringify(categories));
         localStorage.setItem('panda_products', JSON.stringify(products));
         localStorage.setItem('panda_cart', JSON.stringify(cart));
+        refreshFullCodeBox();
       } catch (e) {
         alert('مساحة التخزين في المتصفح ممتلئة، جرّب تقليل عدد الصور الكبيرة أو مسح صورة قديمة.');
       }
@@ -870,6 +883,7 @@
         fillSettingsForm();
         renderCategories();
         renderProducts();
+        refreshFullCodeBox();
       } else {
         alert('الرمز غير صحيح');
       }
@@ -881,6 +895,7 @@
         document.getElementById(`tab-${t}-btn`).className =
           `px-3 py-1.5 rounded-lg font-extrabold ${t === tab ? 'bg-pink-600 text-white' : 'bg-gray-100 text-gray-700'}`;
       });
+      if (tab === 'products') refreshFullCodeBox();
     }
 
     function fillSettingsForm() {
@@ -958,27 +973,41 @@
       renderProducts();
     }
 
-    function downloadUpdatedStoreHtml() {
+    function buildFullStoreHtml() {
       const clone = document.documentElement.cloneNode(true);
-      clone.querySelectorAll('#cart-modal, #admin-modal, #edit-modal').forEach(el => {
+      clone.querySelectorAll('#cart-modal, #admin-modal, #edit-modal, #full-code-fallback').forEach(el => {
         el.classList.add('hidden');
         el.classList.remove('flex');
       });
       const adminLogin = clone.querySelector('#admin-login');
       const adminPanel = clone.querySelector('#admin-panel');
+      const adminPin = clone.querySelector('#admin-pin');
+      const codeBox = clone.querySelector('#full-code-box');
       if (adminLogin) adminLogin.classList.remove('hidden');
       if (adminPanel) adminPanel.classList.add('hidden');
+      if (adminPin) adminPin.value = '';
+      if (codeBox) codeBox.textContent = '';
 
-      let html = '<!DOCTYPE html>\n' + clone.outerHTML;
-      const catsCode = `const DEFAULT_CATEGORIES = ${JSON.stringify(categories)};`;
-      const prodsCode = `const DEFAULT_PRODUCTS = ${JSON.stringify(products)};`;
-      const settingsCode = `const DEFAULT_SETTINGS = ${JSON.stringify(settings)};`;
+      const searchInput = clone.querySelector('#search-input');
+      if (searchInput) searchInput.removeAttribute('value');
 
-      html = html
-        .replace(/const DEFAULT_SETTINGS = \{[\s\S]*?\};/, settingsCode)
-        .replace(/const DEFAULT_CATEGORIES = \[[\s\S]*?\];/, catsCode)
-        .replace(/const DEFAULT_PRODUCTS = \[[\s\S]*?\];/, prodsCode);
+      let fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const safeJson = obj => JSON.stringify(obj).replace(/</g, '\\u003c');
+      fullHtml = fullHtml
+        .replace(/const DEFAULT_SETTINGS = \{[\s\S]*?\};/, `const DEFAULT_SETTINGS = ${safeJson(settings)};`)
+        .replace(/const DEFAULT_CATEGORIES = \[[\s\S]*?\];/, `const DEFAULT_CATEGORIES = ${safeJson(categories)};`)
+        .replace(/const DEFAULT_PRODUCTS = \[[\s\S]*?\];/, `const DEFAULT_PRODUCTS = ${safeJson(products)};`);
+      return fullHtml;
+    }
 
+    function refreshFullCodeBox() {
+      const box = document.getElementById('full-code-box');
+      if (!box) return;
+      box.value = buildFullStoreHtml();
+    }
+
+    function downloadUpdatedStoreHtml() {
+      const html = buildFullStoreHtml();
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -991,13 +1020,23 @@
     }
 
     function copyProductsCode() {
-      const code = `const DEFAULT_CATEGORIES = ${JSON.stringify(categories, null, 2)};\nconst DEFAULT_PRODUCTS = ${JSON.stringify(products, null, 2)};`;
+      refreshFullCodeBox();
+      const box = document.getElementById('full-code-box');
+      const fullHtml = box ? box.value : buildFullStoreHtml();
       if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(code)
-          .then(() => alert('تم نسخ كود المنتجات والقوائم!'))
-          .catch(() => prompt('انسخ الكود التالي:', code));
-      } else {
-        prompt('انسخ الكود التالي:', code);
+        navigator.clipboard.writeText(fullHtml)
+          .then(() => alert('تم نسخ كود index.html بالكامل! الصقه مكان القديم في GitHub.'))
+          .catch(() => {
+            if (box) {
+              box.select();
+              document.execCommand('copy');
+              alert('تم تحديد ونسخ الكود بالكامل!');
+            }
+          });
+      } else if (box) {
+        box.select();
+        document.execCommand('copy');
+        alert('تم تحديد ونسخ الكود بالكامل!');
       }
     }
 
