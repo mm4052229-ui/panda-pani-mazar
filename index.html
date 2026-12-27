@@ -915,3 +915,20 @@
   </script>
 </body>
 </html>
+<div id="panda-export-bar" style="position:fixed; bottom:16px; left:16px; z-index:9999;">
+  <button onclick="copyProductsCode()" style="background:#10b981; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,.2);">
+    📋 نسخ كود المنتجات
+  </button>
+</div>
+
+<script>
+function copyProductsCode() {
+  const saved = localStorage.getItem('products') || JSON.stringify(typeof products !== 'undefined' ? products : []);
+  const code = `const products = ${saved};`;
+  navigator.clipboard.writeText(code).then(() => {
+    alert("✅ تم نسخ كود المنتجات بنجاح!");
+  }).catch(() => {
+    prompt("انسخ الكود التالي:", code);
+  });
+}
+</script>
