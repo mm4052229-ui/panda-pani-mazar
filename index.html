@@ -232,23 +232,18 @@
               <h3 class="font-extrabold text-xs sm:text-sm text-emerald-900">حفظ ونشر الجدول للزوار</h3>
               <p id="autosave-toast" class="text-[11px] font-bold text-emerald-700">أي تعديل يُحفظ تلقائياً</p>
             </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="saveTableNow()" class="ui-btn bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                </svg>
-                <span>حفظ</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label class="ui-btn bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-xl text-xs cursor-pointer">
+                <input id="auto-publish-toggle" type="checkbox" onchange="toggleAutoPublish(this.checked)" class="accent-emerald-600" />
+                <span>نشر تلقائي</span>
+              </label>
+              <button onclick="publishToGitHub(false)" class="ui-btn bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs">
+                <span>نشر للناس</span>
               </button>
               <button onclick="copyUpdatedHTML()" class="ui-btn bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                </svg>
                 <span>نسخ الكود</span>
               </button>
               <button onclick="downloadUpdatedHTML()" class="ui-btn bg-pink-600 hover:bg-pink-700 text-white px-3 py-1.5 rounded-xl text-xs">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-                </svg>
                 <span>تحميل index.html</span>
               </button>
             </div>
@@ -261,10 +256,7 @@
             <input id="quick-price" type="number" placeholder="السعر" class="border rounded-xl px-2.5 py-2 text-xs bg-slate-50" />
             <input id="quick-stock" type="number" placeholder="العدد" value="5" class="border rounded-xl px-2.5 py-2 text-xs bg-slate-50" />
             <button onclick="quickAddRow()" class="ui-btn bg-pink-600 hover:bg-pink-700 text-white px-3 py-2 rounded-xl text-xs">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-              </svg>
-              <span>إضافة</span>
+              <span>إضافة ونشر</span>
             </button>
           </div>
 
@@ -353,6 +345,25 @@
                 <label class="block text-xs font-bold mb-1">رمز دخول الإدارة</label>
                 <input id="set-passcode" type="text" class="w-full border rounded-xl px-3 py-2 bg-slate-50" />
               </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">GitHub Owner</label>
+                <input id="set-gh-owner" type="text" placeholder="mm4052229-ui" class="w-full border rounded-xl px-3 py-2 bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">GitHub Repo</label>
+                <input id="set-gh-repo" type="text" placeholder="panda-pani-mazar" class="w-full border rounded-xl px-3 py-2 bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Branch / File Path</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="set-gh-branch" type="text" placeholder="main" class="border rounded-xl px-2.5 py-2 bg-slate-50 text-xs" />
+                  <input id="set-gh-path" type="text" placeholder="index.html" class="border rounded-xl px-2.5 py-2 bg-slate-50 text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Fine-grained GitHub Token</label>
+                <input id="set-gh-token" type="password" placeholder="github_pat_..." class="w-full border rounded-xl px-3 py-2 bg-slate-50" />
+              </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold mb-1">رابط Google Sheets CSV (اختياري للمزامنة التلقائية)</label>
                 <input id="set-sheets-csv" type="text" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full border rounded-xl px-3 py-2 bg-slate-50" />
@@ -368,6 +379,7 @@
             </div>
             <div class="flex flex-wrap gap-2 pt-1">
               <button onclick="saveSettings()" class="ui-btn bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-xl text-xs">حفظ الإعدادات</button>
+              <button onclick="publishToGitHub(false)" class="ui-btn bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs">نشر للناس الآن</button>
               <button onclick="syncFromGoogleSheets()" class="ui-btn bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs">مزامنة من CSV</button>
               <button onclick="exportBackup()" class="ui-btn bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs">تصدير JSON</button>
               <label class="cursor-pointer ui-btn bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl text-xs">
@@ -391,6 +403,12 @@
         whatsapp: '201128127979',
         fbGroup: 'https://www.facebook.com/share/g/1AEcMKZZYN',
         sheetsCsvUrl: '',
+        ghOwner: 'mm4052229-ui',
+        ghRepo: 'panda-pani-mazar',
+        ghBranch: 'main',
+        ghPath: 'index.html',
+        ghToken: '',
+        autoPublish: true,
         freeDelivery: 150,
         deliveryTimes: '5–8 مساءً',
         passcode: '1234'
@@ -415,27 +433,36 @@
     let searchTerm = '';
     let uploadedImageData = '';
     let searchTimer = null;
+    let publishTimer = null;
 
     function loadState() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (saved && saved.products && saved.categories && saved.settings) return saved;
+        if (saved && saved.products && saved.categories && saved.settings) {
+          saved.settings = Object.assign({}, defaultData.settings, saved.settings);
+          return saved;
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(defaultData));
     }
 
-    function saveState(skipAdminRender = false) {
+    function saveState(skipAdminRender = false, shouldPublish = false) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
       if (!skipAdminRender && !document.getElementById('admin-modal').classList.contains('hidden')) {
         renderAdmin();
       }
-      showAutoSaveToast('تم الحفظ التلقائي ✓');
+      showAutoSaveToast('تم الحفظ محلياً ✓');
+      if (shouldPublish && state.settings.autoPublish && state.settings.ghToken) {
+        clearTimeout(publishTimer);
+        publishTimer = setTimeout(() => publishToGitHub(true), 700);
+      }
     }
 
-    function saveTableNow() {
-      saveState();
-      showAutoSaveToast('تم حفظ الجدول — استخدم «نسخ الكود» أو «تحميل index.html» لنشره للزوار');
+    function toggleAutoPublish(checked) {
+      state.settings.autoPublish = !!checked;
+      saveState(true, false);
+      showAutoSaveToast(checked ? 'النشر التلقائي مفعّل' : 'النشر التلقائي متوقف');
     }
 
     function showAutoSaveToast(msg) {
@@ -445,7 +472,7 @@
       clearTimeout(toast._t);
       toast._t = setTimeout(() => {
         toast.textContent = 'أي تعديل يُحفظ تلقائياً';
-      }, 2600);
+      }, 3200);
     }
 
     function escapeHtml(str) {
@@ -706,6 +733,7 @@
       const catOptions = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       document.getElementById('p-category').innerHTML = catOptions;
       document.getElementById('quick-category').innerHTML = catOptions;
+      document.getElementById('auto-publish-toggle').checked = !!state.settings.autoPublish;
 
       renderSheetTable();
 
@@ -731,13 +759,18 @@
       document.getElementById('set-store-name').value = state.settings.storeName;
       document.getElementById('set-whatsapp').value = state.settings.whatsapp;
       document.getElementById('set-fb').value = state.settings.fbGroup;
+      document.getElementById('set-gh-owner').value = state.settings.ghOwner || '';
+      document.getElementById('set-gh-repo').value = state.settings.ghRepo || '';
+      document.getElementById('set-gh-branch').value = state.settings.ghBranch || 'main';
+      document.getElementById('set-gh-path').value = state.settings.ghPath || 'index.html';
+      document.getElementById('set-gh-token').value = state.settings.ghToken || '';
       document.getElementById('set-sheets-csv').value = state.settings.sheetsCsvUrl || '';
       document.getElementById('set-free-delivery').value = state.settings.freeDelivery;
       document.getElementById('set-delivery-times').value = state.settings.deliveryTimes || '5–8 مساءً';
       document.getElementById('set-passcode').value = state.settings.passcode;
-      document.getElementById('sync-status-text').textContent = state.settings.sheetsCsvUrl
-        ? 'مرتبط بـ Google Sheets CSV'
-        : 'حفظ تلقائي فوري في المتصفح';
+      document.getElementById('sync-status-text').textContent = state.settings.ghToken
+        ? `مرتبط بـ GitHub (${state.settings.ghOwner}/${state.settings.ghRepo})`
+        : (state.settings.sheetsCsvUrl ? 'مرتبط بـ Google Sheets CSV' : 'حفظ تلقائي فوري في المتصفح');
       refreshCodePreview();
     }
 
@@ -792,7 +825,7 @@
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       p[field] = value;
-      saveState(true);
+      saveState(true, true);
       if (field === 'stock') renderSheetTable();
     }
 
@@ -814,7 +847,7 @@
       document.getElementById('quick-name').value = '';
       document.getElementById('quick-price').value = '';
       document.getElementById('quick-stock').value = '5';
-      saveState();
+      saveState(false, true);
     }
 
     function saveProduct() {
@@ -837,13 +870,13 @@
         state.products.unshift({ id: Date.now(), name, category, oldPrice, price, stock, image: uploadedImageData || '' });
       }
       resetProductForm();
-      saveState();
+      saveState(false, true);
     }
 
     function deleteProduct(id) {
       if (!confirm('حذف هذه اللعبة؟')) return;
       state.products = state.products.filter(p => p.id !== id);
-      saveState();
+      saveState(false, true);
     }
 
     function resetProductForm() {
@@ -862,13 +895,13 @@
       if (!name || state.categories.includes(name)) return;
       state.categories.push(name);
       document.getElementById('new-cat-name').value = '';
-      saveState();
+      saveState(false, true);
     }
 
     function deleteCategory(idx) {
       if (!confirm('حذف هذا القسم؟')) return;
       state.categories.splice(idx, 1);
-      saveState();
+      saveState(false, true);
     }
 
     function renameCategory(idx) {
@@ -879,7 +912,7 @@
       state.categories[idx] = trimmed;
       state.products.forEach(p => { if (p.category === oldName) p.category = trimmed; });
       if (activeCategory === oldName) activeCategory = trimmed;
-      saveState();
+      saveState(false, true);
     }
 
     function refreshCodePreview() {
@@ -891,12 +924,81 @@
       state.settings.storeName = document.getElementById('set-store-name').value.trim() || 'باندا بنى مزار';
       state.settings.whatsapp = document.getElementById('set-whatsapp').value.trim();
       state.settings.fbGroup = document.getElementById('set-fb').value.trim();
+      state.settings.ghOwner = document.getElementById('set-gh-owner').value.trim();
+      state.settings.ghRepo = document.getElementById('set-gh-repo').value.trim();
+      state.settings.ghBranch = document.getElementById('set-gh-branch').value.trim() || 'main';
+      state.settings.ghPath = document.getElementById('set-gh-path').value.trim() || 'index.html';
+      state.settings.ghToken = document.getElementById('set-gh-token').value.trim();
       state.settings.sheetsCsvUrl = document.getElementById('set-sheets-csv').value.trim();
       state.settings.freeDelivery = Number(document.getElementById('set-free-delivery').value) || 150;
       state.settings.deliveryTimes = document.getElementById('set-delivery-times').value.trim() || '5–8 مساءً';
       state.settings.passcode = document.getElementById('set-passcode').value.trim() || '1234';
-      saveState();
+      saveState(false, false);
       alert('تم حفظ الإعدادات بنجاح');
+    }
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+
+    async function publishToGitHub(silent = false) {
+      const owner = (document.getElementById('set-gh-owner')?.value || state.settings.ghOwner || '').trim();
+      const repo = (document.getElementById('set-gh-repo')?.value || state.settings.ghRepo || '').trim();
+      const branch = (document.getElementById('set-gh-branch')?.value || state.settings.ghBranch || 'main').trim();
+      const path = (document.getElementById('set-gh-path')?.value || state.settings.ghPath || 'index.html').trim();
+      const token = (document.getElementById('set-gh-token')?.value || state.settings.ghToken || '').trim();
+
+      if (!owner || !repo || !token) {
+        if (!silent) alert('أدخل بيانات GitHub (Owner و Repo و Token) من تبويب الإعدادات، أو استخدم «نسخ الكود».');
+        return;
+      }
+
+      showAutoSaveToast('جاري النشر لـ GitHub...');
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path)}`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      try {
+        let sha = '';
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+          const fileInfo = await getRes.json();
+          sha = fileInfo.sha || '';
+        } else if (getRes.status === 404) {
+          throw new Error('Not Found: تأكد من اسم الحساب والمستودع والفرع وصلاحية Contents: Read and write');
+        }
+
+        const content = toBase64Utf8(buildUpdatedHTML());
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: 'Update store items via admin panel',
+            content,
+            branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+
+        if (!putRes.ok) {
+          const errText = await putRes.text();
+          throw new Error(putRes.status === 404 ? 'Not Found أثناء الرفع' : `فشل النشر (${putRes.status}): ${errText.slice(0, 120)}`);
+        }
+
+        showAutoSaveToast('تم النشر للناس على GitHub ✓');
+        if (!silent) alert('تم نشر التعديلات للناس بنجاح! قد يستغرق GitHub Pages دقيقة للظهور.');
+      } catch (err) {
+        showAutoSaveToast('تعذر النشر — محفوظ محلياً');
+        if (!silent) alert(err.message || 'تعذر النشر على GitHub');
+      }
     }
 
     async function syncFromGoogleSheets() {
@@ -926,7 +1028,7 @@
         state.categories = Array.from(cats);
         state.products = parsed;
         state.settings.sheetsCsvUrl = url;
-        saveState();
+        saveState(false, true);
         alert(`تم تحديث ${parsed.length} صنف من Google Sheets بنجاح`);
       } catch {
         alert('تعذر جلب CSV. تأكد أن الشيت منشور كـ CSV ومسموح بالوصول العام.');
@@ -974,7 +1076,7 @@
           const data = JSON.parse(e.target.result);
           if (data.products && data.categories && data.settings) {
             state = data;
-            saveState();
+            saveState(false, true);
             alert('تم استيراد النسخة الاحتياطية بنجاح');
           } else {
             alert('ملف النسخة غير صالح');
