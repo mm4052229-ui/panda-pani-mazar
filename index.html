@@ -68,7 +68,7 @@
   <div class="bg-gradient-to-l from-pink-500 to-rose-500 text-white text-xs sm:text-sm">
     <div class="max-w-4xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
       <span>توصيل مجاني داخل بني مزار للطلبات فوق <strong id="banner-free-delivery">150</strong> جنيه (<span id="banner-delivery-times">5–8 مساءً</span>)</span>
-      <a id="fb-group-link" href="https://facebook.com" target="_blank" rel="noopener"
+      <a id="fb-group-link" href="https://www.facebook.com/share/g/1AEcMKZZYN" target="_blank" rel="noopener"
         class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-bold transition">
         جروب فيسبوك ↗
       </a>
@@ -361,7 +361,7 @@
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">Fine-grained GitHub Token</label>
+                <label class="block text-xs font-bold mb-1">Fine-grained GitHub Token (يُحفظ على جهازك فقط)</label>
                 <input id="set-gh-token" type="password" placeholder="github_pat_..." class="w-full border rounded-xl px-3 py-2 bg-slate-50" />
               </div>
               <div class="sm:col-span-2">
@@ -1036,8 +1036,12 @@
     }
 
     function buildUpdatedHTML() {
+      const cleanState = JSON.parse(JSON.stringify(state));
+      if (cleanState && cleanState.settings) {
+        cleanState.settings.ghToken = '';
+      }
       const fullDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const newScript = `<script id="default-data-script">\n    const STORAGE_KEY = '${STORAGE_KEY}';\n    const defaultData = ${JSON.stringify(state, null, 2)};\n  <\/script>`;
+      const newScript = `<script id="default-data-script">\n    const STORAGE_KEY = '${STORAGE_KEY}';\n    const defaultData = ${JSON.stringify(cleanState, null, 2)};\n  <\/script>`;
       return fullDoc.replace(/<script id="default-data-script">[\s\S]*?<\/script>/, newScript);
     }
 
