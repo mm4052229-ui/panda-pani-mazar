@@ -79,6 +79,10 @@
       </div>
       <div id="categories-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"><button onclick="setCategory('الكل')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition bg-pink-600 text-white shadow-sm">
           الكل
+        </button><button onclick="setCategory('عرائس واكسسوارات')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition bg-pink-50 text-pink-700 hover:bg-pink-100">
+          عرائس واكسسوارات
+        </button><button onclick="setCategory('مينتسوري وتركيب')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition bg-pink-50 text-pink-700 hover:bg-pink-100">
+          مينتسوري وتركيب
         </button></div>
     </div>
   </section>
@@ -325,7 +329,7 @@
           <!-- إضافة سريعة مباشرة في الجدول -->
           <div class="bg-white border border-pink-100 rounded-2xl p-2.5 grid grid-cols-2 sm:grid-cols-6 gap-2 items-center">
             <input id="quick-name" type="text" placeholder="اسم اللعبة..." class="col-span-2 border rounded-xl px-3 py-2 text-xs bg-slate-50">
-            <select id="quick-category" class="border rounded-xl px-2 py-2 text-xs bg-slate-50"></select>
+            <select id="quick-category" class="border rounded-xl px-2 py-2 text-xs bg-slate-50"><option value="عرائس واكسسوارات">عرائس واكسسوارات</option><option value="مينتسوري وتركيب">مينتسوري وتركيب</option></select>
             <input id="quick-price" type="number" placeholder="السعر" class="border rounded-xl px-2.5 py-2 text-xs bg-slate-50">
             <input id="quick-stock" type="number" placeholder="العدد" value="5" class="border rounded-xl px-2.5 py-2 text-xs bg-slate-50">
             <button onclick="quickAddRow()" class="ui-btn bg-pink-600 hover:bg-pink-700 text-white px-3 py-2 rounded-xl text-xs">
@@ -355,7 +359,7 @@
           </td>
           <td class="p-1.5">
             <select onchange="updateProductField(1798470618629, 'category', this.value)" class="w-full border border-slate-200 rounded-lg px-1.5 py-1 text-xs bg-white focus:border-pink-400 focus:outline-none">
-              
+              <option value="عرائس واكسسوارات">عرائس واكسسوارات</option><option value="مينتسوري وتركيب">مينتسوري وتركيب</option>
             </select>
           </td>
           <td class="p-1.5">
@@ -380,7 +384,7 @@
           </td>
           <td class="p-1.5">
             <select onchange="updateProductField(1798469239442, 'category', this.value)" class="w-full border border-slate-200 rounded-lg px-1.5 py-1 text-xs bg-white focus:border-pink-400 focus:outline-none">
-              
+              <option value="عرائس واكسسوارات">عرائس واكسسوارات</option><option value="مينتسوري وتركيب">مينتسوري وتركيب</option>
             </select>
           </td>
           <td class="p-1.5">
@@ -405,7 +409,7 @@
           </td>
           <td class="p-1.5">
             <select onchange="updateProductField(1798468868058, 'category', this.value)" class="w-full border border-slate-200 rounded-lg px-1.5 py-1 text-xs bg-white focus:border-pink-400 focus:outline-none">
-              
+              <option value="عرائس واكسسوارات">عرائس واكسسوارات</option><option value="مينتسوري وتركيب">مينتسوري وتركيب</option>
             </select>
           </td>
           <td class="p-1.5">
@@ -430,7 +434,7 @@
           </td>
           <td class="p-1.5">
             <select onchange="updateProductField(1798466592386, 'category', this.value)" class="w-full border border-slate-200 rounded-lg px-1.5 py-1 text-xs bg-white focus:border-pink-400 focus:outline-none">
-              
+              <option value="عرائس واكسسوارات">عرائس واكسسوارات</option><option value="مينتسوري وتركيب">مينتسوري وتركيب</option>
             </select>
           </td>
           <td class="p-1.5">
@@ -455,7 +459,7 @@
           </td>
           <td class="p-1.5">
             <select onchange="updateProductField(1798466129258, 'category', this.value)" class="w-full border border-slate-200 rounded-lg px-1.5 py-1 text-xs bg-white focus:border-pink-400 focus:outline-none">
-              
+              <option value="عرائس واكسسوارات">عرائس واكسسوارات</option><option value="مينتسوري وتركيب">مينتسوري وتركيب</option>
             </select>
           </td>
           <td class="p-1.5">
@@ -484,7 +488,7 @@
             <input type="hidden" id="edit-product-id">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="p-name" type="text" placeholder="اسم اللعبة" class="border rounded-xl px-3 py-2 text-sm bg-slate-50">
-              <select id="p-category" class="border rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
+              <select id="p-category" class="border rounded-xl px-3 py-2 text-sm bg-slate-50"><option value="عرائس واكسسوارات">عرائس واكسسوارات</option><option value="مينتسوري وتركيب">مينتسوري وتركيب</option></select>
               <div class="grid grid-cols-3 gap-2 sm:col-span-2">
                 <input id="p-old-price" type="number" placeholder="قبل الخصم" class="border rounded-xl px-3 py-2 text-sm bg-slate-50">
                 <input id="p-price" type="number" placeholder="بعد الخصم" class="border rounded-xl px-3 py-2 text-sm bg-slate-50">
@@ -519,7 +523,21 @@
             <input id="new-cat-name" type="text" placeholder="اسم القسم الجديد" class="flex-1 border rounded-xl px-3 py-2 text-sm bg-slate-50">
             <button onclick="addCategory()" class="ui-btn bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-xl text-xs">إضافة</button>
           </div>
-          <div id="admin-categories-list" class="space-y-2"></div>
+          <div id="admin-categories-list" class="space-y-2">
+        <div class="flex items-center justify-between gap-2 bg-white border rounded-xl px-3 py-2">
+          <span class="font-bold text-sm">عرائس واكسسوارات <span class="text-xs text-gray-500">(0)</span></span>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="renameCategory(0)" class="ui-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs">تعديل</button>
+            <button onclick="deleteCategory(0)" class="ui-btn bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1 rounded-lg text-xs">حذف</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 bg-white border rounded-xl px-3 py-2">
+          <span class="font-bold text-sm">مينتسوري وتركيب <span class="text-xs text-gray-500">(0)</span></span>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="renameCategory(1)" class="ui-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs">تعديل</button>
+            <button onclick="deleteCategory(1)" class="ui-btn bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1 rounded-lg text-xs">حذف</button>
+          </div>
+        </div></div>
         </div>
 
         <!-- تبويب الإعدادات -->
@@ -610,7 +628,10 @@
     "deliveryTimes": "5–8 مساءً",
     "passcode": "M7775m"
   },
-  "categories": [],
+  "categories": [
+    "عرائس واكسسوارات",
+    "مينتسوري وتركيب"
+  ],
   "products": [
     {
       "id": 1798470618629,
